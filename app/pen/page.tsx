@@ -5,6 +5,11 @@ import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
+interface nav{
+    name:string;
+    link:string;
+    icon:React.ReactNode;
+}
 
 const page = () => {
   const [title, setTitle] = useState("");
