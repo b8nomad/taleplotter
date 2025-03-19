@@ -3,7 +3,6 @@
 
 @theme {
   --color-background: hsl(49, 70%, 96%);
-  /* --background: hsl(35, 36%, 12%); */
   --color-foreground: hsl(35, 36%, 15%);
 
   --color-card: hsl(49, 70%, 98%);

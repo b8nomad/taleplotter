@@ -97,7 +97,9 @@ const Navigation = () => {
               </ul>
               <div className="flex gap-2 mt-4">
                 <Link href={"/login"} className="w-full">
-                  <Button variant="secondary" className="w-full">Login</Button>
+                  <Button variant="secondary" className="w-full">
+                    Login
+                  </Button>
                 </Link>
                 <Link href={"/register"} className="w-full">
                   <Button className="bg-primary border-accent w-full">Sign Up</Button>

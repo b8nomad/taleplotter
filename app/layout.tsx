@@ -1,5 +1,6 @@
 import React from "react";
 import type { Metadata } from "next";
+
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import Navigation from "@/components/Navigation";
@@ -26,7 +27,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-primary`}>
+      <body className={`${geistSans.variable} ${geistMono.variable} antialiased text-primary`}>
         <Navigation />
         {children}
       </body>
