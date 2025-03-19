@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme {
+  --color-background: hsl(49, 70%, 96%);
+  /* --background: hsl(35, 36%, 12%); */
+  --color-foreground: hsl(35, 36%, 15%);
+
+  --color-card: hsl(49, 70%, 98%);
+  --color-card-foreground: hsl(35, 36%, 15%);
+
+  --color-popover: hsl(49, 70%, 98%);
+  --color-popover-foreground: hsl(35, 36%, 15%);
+
+  --color-primary: hsl(35, 92%, 33%);
+  --color-primary-foreground: hsl(49, 70%, 96%);
+
+  --color-secondary: hsl(35, 36%, 85%);
+  --color-secondary-foreground: hsl(35, 36%, 15%);
+
+  --color-muted: hsl(35, 36%, 90%);
+  --color-muted-foreground: hsl(35, 36%, 45%);
+
+  --color-accent: hsl(35, 92%, 90%);
+  --color-accent-foreground: hsl(35, 92%, 33%);
+
+  --color-destructive: hsl(0, 84%, 60%);
+  --color-destructive-foreground: hsl(49, 70%, 96%);
+
+  --color-border: hsl(35, 36%, 80%);
+  --color-input: hsl(35, 36%, 80%);
+  --color-ring: hsl(35, 92%, 33%);
+
+  --radius: 0.5rem;
+}
+
+.dark {
+  --background: hsl(35, 36%, 12%);
+  --foreground: hsl(49, 70%, 96%);
+
+  --card: hsl(35, 36%, 15%);
+  --card-foreground: hsl(49, 70%, 96%);
+
+  --popover: hsl(35, 36%, 15%);
+  --popover-foreground: hsl(49, 70%, 96%);
+
+  --primary: hsl(35, 92%, 50%);
+  --primary-foreground: hsl(35, 36%, 12%);
+
+  --secondary: hsl(35, 36%, 25%);
+  --secondary-foreground: hsl(49, 70%, 96%);
+
+  --muted: hsl(35, 36%, 25%);
+  --muted-foreground: hsl(35, 36%, 65%);
+
+  --accent: hsl(35, 92%, 25%);
+  --accent-foreground: hsl(49, 70%, 96%);
+
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(49, 70%, 96%);
+
+  --border: hsl(35, 36%, 30%);
+  --input: hsl(35, 36%, 30%);
+  --ring: hsl(35, 92%, 50%);
+}
+
+body {
+  font-family: "Monaspace Krypton", monospace;
+}
+
+/* 
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground;
+    background-image: var(--paper-texture);
+    background-blend-mode: multiply;
+    background-size: 200px;
+  }
+
+  .paper {
+    @apply bg-card rounded-md shadow-md;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .paper::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: var(--paper-texture);
+    background-size: 200px;
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .paper > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .envelope {
+    @apply bg-secondary rounded-md shadow-md border-2 border-primary/20;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .envelope::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: var(--paper-texture);
+    background-size: 200px;
+    opacity: 0.3;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .envelope > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .envelope-flap {
+    position: absolute;
+    top: -20px;
+    left: 0;
+    right: 0;
+    height: 40px;
+    background-color: hsl(var(--secondary));
+    clip-path: polygon(0 100%, 50% 0, 100% 100%);
+    border-bottom: 2px solid hsl(var(--primary) / 0.2);
+    z-index: 2;
+  }
+
+  .envelope-seal {
+    @apply bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold;
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 40px;
+    height: 40px;
+    z-index: 3;
+    border: 2px solid hsl(var(--background));
+  }
+} */
