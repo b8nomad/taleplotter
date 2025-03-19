@@ -28,9 +28,7 @@ const page = () => {
       {/* Card */}
       <div className="max-w-full sm:max-w-2xl mx-auto bg-card rounded-lg shadow-md p-4 sm:p-8">
         <h1 className="text-2xl sm:text-3xl font-bold mb-2">Create a New Story</h1>
-        <p className="text-primary/80 mb-6 sm:mb-8 text-sm sm:text-base">
-          Start your collaborative storytelling journey by setting up the foundation
-        </p>
+        <p className="text-primary/80 mb-6 sm:mb-8 text-sm sm:text-base">Start your collaborative storytelling journey by setting up the foundation</p>
 
         <form className="space-y-4 sm:space-y-6">
           {/* Story Title */}
@@ -38,7 +36,12 @@ const page = () => {
             <label htmlFor="title" className="block text-sm font-medium mb-2">
               Story Title
             </label>
-            <Input />
+            <Input
+              value={title}
+              onChange={(e) => {
+                setTitle(e.target.value);
+              }}
+            />
           </div>
 
           {/* Genre Selection */}
@@ -46,7 +49,7 @@ const page = () => {
             <label htmlFor="genre" className="block text-sm font-medium mb-2">
               Journey Genre
             </label>
-            <Select>
+            <Select value={genre} onValueChange={(value: string) => setGenre(value)}>
               <SelectTrigger>
                 <SelectValue placeholder="Select a genre" />
               </SelectTrigger>
@@ -77,14 +80,16 @@ const page = () => {
             </div>
             <Textarea
               className="min-h-[100px]"
+              value={description}
               onChange={(e) => {
                 updateWordCount(e);
+                setDescription(e.target.value);
               }}
               placeholder="Write a brief description of your story..."
             />
           </div>
 
-          <Button className="w-full sm:w-auto">Create Story</Button>
+          <Button>Create Story</Button>
         </form>
       </div>
     </div>

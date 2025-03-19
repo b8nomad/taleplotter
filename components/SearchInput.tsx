@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Search } from "lucide-react";
 import { useRef } from "react";
 
-export default function Component() {
+export default function Component({ onChange }: { onChange?: (value: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   return (
     <div className="relative w-64">
@@ -12,8 +12,8 @@ export default function Component() {
         type="search"
         placeholder="Search..."
         className="pl-8"
-        onChange={() => {
-          console.log(inputRef.current?.value);
+        onChange={(e) => {
+          onChange?.(e.target.value);
         }}
         ref={inputRef}
       />
