@@ -80,7 +80,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="bg-background flex flex-col items-center justify-center">
+    <div className="flex flex-col items-center justify-center">
       {/* Main container for the hero section */}
       <div className="flex text-center flex-col w-full sm:w-[80%] lg:w-[70%] h-screen rounded-lg border border-primary/10 bg-accent py-15 sm:p-15">
         {/* Logo and divider */}
