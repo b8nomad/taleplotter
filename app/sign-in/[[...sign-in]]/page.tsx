@@ -32,7 +32,7 @@ const page = () => {
     return signIn
       .authenticateWithRedirect({
         strategy: provider,
-        redirectUrl: "/login/sso-callback",
+        redirectUrl: "/sign-in/sso-callback",
         redirectUrlComplete: "/",
       })
       .then((res) => {
@@ -71,15 +71,15 @@ const page = () => {
     }
   }
 
-  if (!isLoaded) {
-    return <LoadingSpinner />;
-  }
-
   useEffect(() => {
     if (isLoaded && isSignedIn) {
       router.push("/dashboard");
     }
   }, [isLoaded, isSignedIn, router]);
+
+  if (!isLoaded) {
+    return <LoadingSpinner />;
+  }
 
   if (loading) return <LoadingSpinner />;
 
@@ -123,7 +123,7 @@ const page = () => {
                   )}
                 </div>
               </div>
-              <div id="clerk-captcha" />
+
               {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
               <div className="flex justify-between items-center">
                 <Button>SignIn</Button>
@@ -132,6 +132,7 @@ const page = () => {
             </form>
           </CardContent>
           <CardFooter className="flex flex-col items-center">
+            <div id="clerk-captcha" />
             <span className="text-sm">Or Sign In with</span>
             <div className="flex mt-4 space-x-4">
               <Button variant="outline" onClick={() => signInWith("oauth_google")}>

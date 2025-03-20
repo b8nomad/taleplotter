@@ -32,6 +32,7 @@ const page = () => {
   const router = useRouter();
 
   async function signUpWith(provider: OAuthStrategy) {
+    setLoading(true);
     return signUp
       .authenticateWithRedirect({
         strategy: provider,
@@ -97,15 +98,15 @@ const page = () => {
     }
   }
 
-  if (!isLoaded) {
-    return <LoadingSpinner />;
-  }
-
   useEffect(() => {
     if (isLoaded && isSignedIn) {
       router.push("/dashboard");
     }
   }, [isLoaded, isSignedIn, router]);
+
+  if (!isLoaded) {
+    return <LoadingSpinner />;
+  }
 
   if (loading) return <LoadingSpinner />;
 
@@ -154,7 +155,6 @@ const page = () => {
                     )}
                   </div>
                 </div>
-                <div id="clerk-captcha" />
                 {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
                 <div className="flex justify-between items-center">
                   <Button>SignUp</Button>
@@ -172,12 +172,12 @@ const page = () => {
                   </div>
                 </div>
                 <Button>Verify</Button>
-                <div id="clerk-captcha" />
                 {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
               </form>
             )}
           </CardContent>
           <CardFooter className="flex flex-col items-center">
+            <div id="clerk-captcha" />
             <span className="text-sm">Or Sign Up with</span>
             <div className="flex mt-4 space-x-4">
               <Button variant="outline" onClick={() => signUpWith("oauth_google")}>

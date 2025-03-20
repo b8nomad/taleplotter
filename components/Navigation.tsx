@@ -75,7 +75,7 @@ const Navigation = () => {
                   </>
                 ) : (
                   <>
-                    <Link href={"/login"}>
+                    <Link href={"/sign-in"}>
                       <Button variant="secondary">Login</Button>
                     </Link>
                     <Link href={"/sign-up"}>
@@ -136,7 +136,7 @@ const Navigation = () => {
                   </>
                 ) : (
                   <>
-                    <Link href={"/login"}>
+                    <Link href={"/sign-in"}>
                       <Button variant="secondary">Login</Button>
                     </Link>
                     <Link href={"/sign-up"}>
