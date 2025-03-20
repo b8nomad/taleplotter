@@ -7,6 +7,8 @@ import "./globals.css";
 import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 
+import { ClerkProvider } from "@clerk/nextjs";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -30,9 +32,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`${geistSans.variable} ${geistMono.variable} bg-background antialiased text-primary`}>
-        <Navigation />
-        {children}
-        <Footer />
+        <ClerkProvider>
+          <Navigation />
+          <div className="min-h-[75vh]">{children}</div>
+          <Footer />
+        </ClerkProvider>
       </body>
     </html>
   );

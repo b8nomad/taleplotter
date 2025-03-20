@@ -1,14 +1,15 @@
 "use client";
 import React from "react";
 import { useState } from "react";
-import { Menu } from "lucide-react";
-import Image from "next/image";
-import Logo from "@/assets/logo.png";
-import { House, NotebookPen, BookOpenText } from "lucide-react";
-import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import SearchInput from "@/components/SearchInput";
+
+import Link from "next/link";
+import Image from "next/image";
+
+import Logo from "@/assets/logo.png";
+import { Menu, House, NotebookPen, BookOpenText } from "lucide-react";
 
 // Define the structure of a navigation item
 interface NavItem {
@@ -47,10 +48,7 @@ const Navigation = () => {
             <ul className="flex gap-5">
               {Nav.map((item, index) => {
                 return (
-                  <li
-                    key={index}
-                    className="hover:text-primary/80 duration-500 hover:underline underline-offset-2 decoration-2 decoration-solid"
-                  >
+                  <li key={index} className="hover:text-primary/80 duration-500 hover:underline underline-offset-2 decoration-2 decoration-solid">
                     <Link href={item.link} className="flex items-center gap-1">
                       {item.icon}
                       <span>{item.name}</span>
@@ -67,7 +65,7 @@ const Navigation = () => {
                 <Link href={"/login"}>
                   <Button variant="secondary">Login</Button>
                 </Link>
-                <Link href={"/register"}>
+                <Link href={"/sign-up"}>
                   <Button className="bg-primary border-accent">Sign Up</Button>
                 </Link>
               </div>
@@ -93,8 +91,7 @@ const Navigation = () => {
               size="icon"
               onClick={() => {
                 setMenu(!menu); // Toggle the menu state
-              }}
-            >
+              }}>
               <Menu className="h-4 w-4 text-primary" />
             </Button>
           </div>
@@ -106,14 +103,8 @@ const Navigation = () => {
               <ul className="flex flex-col gap-3">
                 {Nav.map((item, index) => {
                   return (
-                    <li
-                      key={index}
-                      className="hover:text-primary duration-300"
-                    >
-                      <Link
-                        href={item.link}
-                        className="flex items-center gap-2 text-primary/70"
-                      >
+                    <li key={index} className="hover:text-primary duration-300">
+                      <Link href={item.link} className="flex items-center gap-2 text-primary/70">
                         {item.icon}
                         <span>{item.name}</span>
                       </Link>
@@ -129,10 +120,8 @@ const Navigation = () => {
                     Login
                   </Button>
                 </Link>
-                <Link href={"/register"} className="w-full">
-                  <Button className="bg-primary border-accent w-full">
-                    Sign Up
-                  </Button>
+                <Link href={"/sign-up"} className="w-full">
+                  <Button className="bg-primary border-accent w-full">Sign Up</Button>
                 </Link>
               </div>
             </div>
