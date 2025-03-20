@@ -21,6 +21,8 @@ const page = () => {
 
   const [loading, setLoading] = useState(false);
 
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
@@ -55,6 +57,8 @@ const page = () => {
 
     try {
       await signUp.create({
+        firstName,
+        lastName,
         username,
         emailAddress,
         password,
@@ -127,6 +131,14 @@ const page = () => {
             {!pendingVerification ? (
               <form onSubmit={submit}>
                 <div className="grid w-full items-center gap-4 mb-4">
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="firstName">First Name</Label>
+                    <Input id="firstName" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
+                  </div>
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="lastName">Last Name</Label>
+                    <Input id="lastName" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} />
+                  </div>
                   <div className="flex flex-col space-y-1.5">
                     <Label htmlFor="name">Username</Label>
                     <Input id="name" placeholder="taleplotter" value={username} onChange={(e) => setUsername(e.target.value)} />
