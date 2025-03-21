@@ -146,7 +146,7 @@ const page2 = () => {
       createdAt: "5 days ago",
     },
   ];
-  
+
   const story = [
     // Story 25: The Lost City
     {
@@ -209,7 +209,7 @@ const page2 = () => {
       createdAt: "1 day ago",
       iconUrl: "/placeholder.svg?height=80&width=80",
     },
-  
+
     // Story 30: The Last Starship
     {
       id: "root_45",

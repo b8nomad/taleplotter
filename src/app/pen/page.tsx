@@ -27,7 +27,7 @@ const page = () => {
       <div className="flex items-center justify-center h-full">
         <Card className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%]">
           <CardHeader>
-            <CardTitle>SignIn</CardTitle>
+            <CardTitle>Create a Story</CardTitle>
             <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
           </CardHeader>
           <CardContent>

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BookText, GitBranch, Users } from "lucide-react";
 
+import { useClerk } from "@clerk/nextjs";
+
 export default function Home() {
   const featuredStories = [
     {
