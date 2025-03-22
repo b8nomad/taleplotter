@@ -63,104 +63,105 @@ const page = () => {
     return <LoadingSpinner />;
   }
 
-  if (loading) return <LoadingSpinner />;
-
   return (
-    <main className="min-h-screen p-4 sm:p-8">
-      <nav className="mb-4 sm:mb-8">
-        <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
-          <span>←</span> Back to Home
-        </a>
-      </nav>
-      <div className="flex items-center justify-center h-full">
-        <Card className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%]">
-          <CardHeader>
-            <CardTitle>Create a Story</CardTitle>
-            <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={submitHandler} className="space-y-4 sm:space-y-6">
-              <div>
-                <Label htmlFor="title" className="mb-2">
-                  Story Title
-                </Label>
-                <Input
-                  placeholder="Enter a title for your story..."
-                  value={title}
-                  onChange={(e) => {
-                    setTitle(e.target.value);
-                  }}
-                />
-              </div>
-
-              <div>
-                <Label htmlFor="genre" className="mb-2">
-                  Journey Genre
-                </Label>
-                <Select value={genre} onValueChange={(value: string) => setGenre(value)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a genre" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="fantasy">Fantasy</SelectItem>
-                    <SelectItem value="scifi">Science Fiction</SelectItem>
-                    <SelectItem value="mystery">Mystery</SelectItem>
-                    <SelectItem value="adventure">Adventure</SelectItem>
-                    <SelectItem value="romance">Romance</SelectItem>
-                    <SelectItem value="horror">Horror</SelectItem>
-                    <SelectItem value="thriller">Thriller</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              <div>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
-                  <Label htmlFor="description">Story Description</Label>
-                  <div className="text-sm text-muted-foreground flex gap-2">
-                    <span>{wordCount} words</span>
-                    <span>·</span>
-                    <span>Max 100 words</span>
-                  </div>
+    <>
+      {loading && <LoadingSpinner />}
+      <main className="min-h-screen p-4 sm:p-8">
+        <nav className="mb-4 sm:mb-8">
+          <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
+            <span>←</span> Back to Home
+          </a>
+        </nav>
+        <div className="flex items-center justify-center h-full">
+          <Card className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%]">
+            <CardHeader>
+              <CardTitle>Create a Story</CardTitle>
+              <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={submitHandler} className="space-y-4 sm:space-y-6">
+                <div>
+                  <Label htmlFor="title" className="mb-2">
+                    Story Title
+                  </Label>
+                  <Input
+                    placeholder="Enter a title for your story..."
+                    value={title}
+                    onChange={(e) => {
+                      setTitle(e.target.value);
+                    }}
+                  />
                 </div>
-                <Textarea
-                  className="min-h-[100px]"
-                  value={description}
-                  onChange={(e) => {
-                    if (e.target.value.split(" ").length >= 100) return;
-                    updateWordCount(e);
-                    setDescription(e.target.value);
-                  }}
-                  placeholder="Write a brief description of your story..."
-                />
-              </div>
-              <div>
-                <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
-                  <Label htmlFor="content">Root Branch</Label>
-                  <div className="text-sm text-muted-foreground flex gap-2">
-                    <span>{wordCount} words</span>
-                    <span>·</span>
-                    <span>Max 300 words</span>
-                  </div>
-                </div>
-                <Textarea
-                  className="min-h-[100px]"
-                  value={content}
-                  onChange={(e) => {
-                    if (e.target.value.split(" ").length >= 300) return;
-                    updateWordCount(e);
-                    setContent(e.target.value);
-                  }}
-                  placeholder="Write the first chapter of your story..."
-                />
-              </div>
 
-              <Button>Create Story</Button>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
-    </main>
+                <div>
+                  <Label htmlFor="genre" className="mb-2">
+                    Journey Genre
+                  </Label>
+                  <Select value={genre} onValueChange={(value: string) => setGenre(value)}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a genre" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="fantasy">Fantasy</SelectItem>
+                      <SelectItem value="scifi">Science Fiction</SelectItem>
+                      <SelectItem value="mystery">Mystery</SelectItem>
+                      <SelectItem value="adventure">Adventure</SelectItem>
+                      <SelectItem value="romance">Romance</SelectItem>
+                      <SelectItem value="horror">Horror</SelectItem>
+                      <SelectItem value="thriller">Thriller</SelectItem>
+                      <SelectItem value="other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
+                    <Label htmlFor="description">Story Description</Label>
+                    <div className="text-sm text-muted-foreground flex gap-2">
+                      <span>{wordCount} words</span>
+                      <span>·</span>
+                      <span>Max 100 words</span>
+                    </div>
+                  </div>
+                  <Textarea
+                    className="min-h-[100px]"
+                    value={description}
+                    onChange={(e) => {
+                      if (e.target.value.split(" ").length >= 100) return;
+                      updateWordCount(e);
+                      setDescription(e.target.value);
+                    }}
+                    placeholder="Write a brief description of your story..."
+                  />
+                </div>
+                <div>
+                  <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
+                    <Label htmlFor="content">Root Branch</Label>
+                    <div className="text-sm text-muted-foreground flex gap-2">
+                      <span>{wordCount} words</span>
+                      <span>·</span>
+                      <span>Max 300 words</span>
+                    </div>
+                  </div>
+                  <Textarea
+                    className="min-h-[100px]"
+                    value={content}
+                    onChange={(e) => {
+                      if (e.target.value.split(" ").length >= 300) return;
+                      updateWordCount(e);
+                      setContent(e.target.value);
+                    }}
+                    placeholder="Write the first chapter of your story..."
+                  />
+                </div>
+
+                <Button>Create Story</Button>
+              </form>
+            </CardContent>
+          </Card>
+        </div>
+      </main>
+    </>
   );
 };
 

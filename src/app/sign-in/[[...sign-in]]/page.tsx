@@ -84,69 +84,72 @@ const page = () => {
   if (loading) return <LoadingSpinner />;
 
   return (
-    <main className="min-h-screen p-4 sm:p-8">
-      <nav className="mb-4 sm:mb-8">
-        <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
-          <span>←</span> Back to Home
-        </a>
-      </nav>
-      <div className="flex items-center justify-center h-full">
-        <Card className="w-[350px]">
-          <CardHeader>
-            <CardTitle>SignIn</CardTitle>
-            <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={submit}>
-              <div className="grid w-full items-center gap-4 mb-4">
-                <div className="flex flex-col space-y-1.5">
-                  <Label htmlFor="username">Username</Label>
-                  <Input type="username" id="username" placeholder="taleplotter" value={username} onChange={(e) => setUsername(e.target.value)} />
-                </div>
-                <div className="flex flex-col space-y-1.5">
-                  <Label htmlFor="password">Password</Label>
+    <>
+      {loading && <LoadingSpinner />}
+      <main className="min-h-screen p-4 sm:p-8">
+        <nav className="mb-4 sm:mb-8">
+          <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
+            <span>←</span> Back to Home
+          </a>
+        </nav>
+        <div className="flex items-center justify-center h-full">
+          <Card className="w-[350px]">
+            <CardHeader>
+              <CardTitle>SignIn</CardTitle>
+              <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={submit}>
+                <div className="grid w-full items-center gap-4 mb-4">
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="username">Username</Label>
+                    <Input type="username" id="username" placeholder="taleplotter" value={username} onChange={(e) => setUsername(e.target.value)} />
+                  </div>
+                  <div className="flex flex-col space-y-1.5">
+                    <Label htmlFor="password">Password</Label>
 
-                  {showPassword ? (
-                    <div className="relative">
-                      <Input type="text" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
-                      <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
-                        <EyeOff className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <div className="relative">
-                      <Input type="password" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
-                      <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
-                        <Eye className="h-4 w-4" />
-                      </Button>
-                    </div>
-                  )}
+                    {showPassword ? (
+                      <div className="relative">
+                        <Input type="text" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
+                          <EyeOff className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="relative">
+                        <Input type="password" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
+                        <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
 
-              {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
-              <div className="flex justify-between items-center">
-                <Button>SignIn</Button>
-                <Button variant="link">Already Signed Up?</Button>
+                {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
+                <div className="flex justify-between items-center">
+                  <Button>SignIn</Button>
+                  <Button variant="link">Already Signed Up?</Button>
+                </div>
+              </form>
+            </CardContent>
+            <CardFooter className="flex flex-col items-center">
+              <div id="clerk-captcha" />
+              <span className="text-sm">Or Sign In with</span>
+              <div className="flex mt-4 space-x-4">
+                <Button variant="outline" onClick={() => signInWith("oauth_google")}>
+                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} /> Google
+                </Button>
+                <Button variant="outline" onClick={() => signInWith("oauth_discord")}>
+                  <img src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="google_icon" width={20} height={20} className="rounded-full" />
+                  Discord
+                </Button>
               </div>
-            </form>
-          </CardContent>
-          <CardFooter className="flex flex-col items-center">
-            <div id="clerk-captcha" />
-            <span className="text-sm">Or Sign In with</span>
-            <div className="flex mt-4 space-x-4">
-              <Button variant="outline" onClick={() => signInWith("oauth_google")}>
-                <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} /> Google
-              </Button>
-              <Button variant="outline" onClick={() => signInWith("oauth_discord")}>
-                <img src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="google_icon" width={20} height={20} className="rounded-full" />
-                Discord
-              </Button>
-            </div>
-          </CardFooter>
-        </Card>
-      </div>
-    </main>
+            </CardFooter>
+          </Card>
+        </div>
+      </main>
+    </>
   );
 };
 
