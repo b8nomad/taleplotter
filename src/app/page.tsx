@@ -1,11 +1,25 @@
-import React from "react";
+"use client";
+import React, { useState, useEffect } from "react";
+import axios from "axios";
 import Link from "next/link";
+
 import { Button } from "@/components/ui/button";
+import LoadingSpinner from "@/components/LoadingSpinner";
+
 import { BookText, GitBranch, Users } from "lucide-react";
 
-import { useClerk } from "@clerk/nextjs";
-
 export default function Home() {
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    setLoading(true);
+
+    axios.get("/api/story").then((res) => {
+      console.log(res.data);
+      setLoading(false);
+    });
+  }, []);
+
   const featuredStories = [
     {
       id: "1",
@@ -80,6 +94,8 @@ export default function Home() {
     },
   ];
 
+  if (loading) return <LoadingSpinner />;
+
   return (
     <div className="flex flex-col items-center justify-center">
       <div className="flex text-center flex-col w-full sm:w-[80%] lg:w-[70%] h-screen rounded-lg border border-primary/10 bg-accent py-15 sm:p-15">
@@ -89,7 +105,6 @@ export default function Home() {
             <span className="animate-pulse">TP</span>
           </div>
         </div>
-
         <div className="flex flex-col gap-8 bg-card shadow-lg rounded-xl px-5 py-15 sm:p-8 max-w-3xl mx-auto">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Collaborate, Create and Explore Stories Together</h1>
           <p className="text-lg text-muted-foreground">Join our community of storytellers and contribute to branching narratives. Every paragraph can take a story in a new direction. What will you write?</p>
