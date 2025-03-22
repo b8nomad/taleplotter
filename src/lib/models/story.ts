@@ -21,6 +21,7 @@ const StorySchema: Schema = new Schema({
   image: { type: String, default: "images/storyPlaceholder.jpg", required: true },
   rootBranch: { type: String },
   votes: { type: [String], default: [], required: true },
+  branches: { type: [String], default: [], required: true },
   createdAt: { type: Date, default: Date.now(), required: true },
 });
 

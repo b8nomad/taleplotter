@@ -20,9 +20,15 @@ if (!cache) {
 export async function connectDB(): Promise<Mongoose> {
   if (cache.conn) return cache.conn;
 
-  cache.promise = cache.promise || mongoose.connect(URI);
+  if (!cache.promise) {
+    cache.promise = mongoose.connect(URI);
+  }
 
-  cache.conn = await cache.promise;
-
-  return cache.conn;
+  try {
+    cache.conn = await cache.promise;
+    return cache.conn;
+  } catch (error) {
+    cache.promise = null;
+    throw error;
+  }
 }
