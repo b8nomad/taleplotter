@@ -102,14 +102,14 @@ const page = () => {
                       <SelectValue placeholder="Select a genre" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="fantasy">Fantasy</SelectItem>
-                      <SelectItem value="scifi">Science Fiction</SelectItem>
-                      <SelectItem value="mystery">Mystery</SelectItem>
-                      <SelectItem value="adventure">Adventure</SelectItem>
-                      <SelectItem value="romance">Romance</SelectItem>
-                      <SelectItem value="horror">Horror</SelectItem>
-                      <SelectItem value="thriller">Thriller</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
+                      <SelectItem value="Fantasy">Fantasy</SelectItem>
+                      <SelectItem value="Science Fiction">Science Fiction</SelectItem>
+                      <SelectItem value="Mystery">Mystery</SelectItem>
+                      <SelectItem value="Adventure">Adventure</SelectItem>
+                      <SelectItem value="Romance">Romance</SelectItem>
+                      <SelectItem value="Horror">Horror</SelectItem>
+                      <SelectItem value="Thriller">Thriller</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

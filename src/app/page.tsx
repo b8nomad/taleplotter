@@ -1,14 +1,16 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import axios from "axios";
 import Link from "next/link";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
 
 import { useUser } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
-import { BookText, GitBranch, Users, Heart } from "lucide-react";
+import { BookText, GitBranch, Users, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface Stats {
   stories?: number;
@@ -36,6 +38,18 @@ export default function Home() {
   const [trending, setTrending] = useState<Story[]>([]);
   const [stats, setStats] = useState<Stats>({});
 
+  // Initialize Embla Carousel with Autoplay plugin
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [Autoplay({ delay: 4000, stopOnInteraction: false })]);
+
+  // Navigation buttons for carousel
+  const scrollPrev = useCallback(() => {
+    if (emblaApi) emblaApi.scrollPrev();
+  }, [emblaApi]);
+
+  const scrollNext = useCallback(() => {
+    if (emblaApi) emblaApi.scrollNext();
+  }, [emblaApi]);
+
   const { isLoaded, user } = useUser();
 
   const userId = user ? user.id : null;
@@ -45,7 +59,7 @@ export default function Home() {
     setLoading(true);
 
     axios
-      .get("/api/story?sortBy=votes&limit=4")
+      .get("/api/story?sortBy=votes&limit=10")
       .then((res) => {
         const featuredUpdate = (story: Story[]) => {
           setFeatured(story);
@@ -131,7 +145,7 @@ export default function Home() {
         userId,
       })
       .then(() => {
-        axios.get("/api/story?sortBy=votes&limit=4").then((res) => {
+        axios.get("/api/story?sortBy=votes&limit=10").then((res) => {
           const featuredUpdate = (story: Story[]) => {
             setFeatured(story);
           };
@@ -189,50 +203,66 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 4xl:grid-cols-4 gap-6">
-            {featured.map((story: Story) => (
-              <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
-                <div className="flex h-32">
-                  <div className="w-1/3 bg-muted">
-                    <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
-                  </div>
-                  <div className="w-2/3 p-3 flex flex-col justify-center">
-                    <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
-                    <h3 className="font-semibold line-clamp-2">{story.title}</h3>
-                    <p className="text-xs text-muted-foreground mt-1">by {story.author}</p>
-                  </div>
-                </div>
+          <div className="relative">
+            <div className="overflow-hidden" ref={emblaRef}>
+              <div className="flex">
+                {featured.map((story: Story) => (
+                  <div key={story._id} className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.33%] p-3">
+                    <div className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full h-full">
+                      <div className="flex h-32">
+                        <div className="w-1/3 bg-muted">
+                          <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
+                        </div>
+                        <div className="w-2/3 p-3 flex flex-col justify-center">
+                          <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
+                          <h3 className="font-semibold line-clamp-2">{story.title}</h3>
+                          <p className="text-xs text-muted-foreground mt-1">by {story.author}</p>
+                        </div>
+                      </div>
 
-                <div className="p-3 flex-1">
-                  <p className="text-sm text-muted-foreground line-clamp-3">{story.description}</p>
-                </div>
+                      <div className="p-3 flex-1">
+                        <p className="text-sm text-muted-foreground line-clamp-3">{story.description}</p>
+                      </div>
 
-                <div className="p-3 border-t border-border flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center text-muted-foreground text-xs">
-                      <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
-                      {story.numVotes}
-                    </div>
-                    <div className="flex items-center text-muted-foreground text-xs">
-                      <GitBranch className="h-4 w-4 mr-1" />
-                      {story.numBranches}
+                      <div className="p-3 border-t border-border flex items-center justify-between">
+                        <div className="flex items-center space-x-3">
+                          <div className="flex items-center text-muted-foreground text-xs">
+                            <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
+                            {story.numVotes}
+                          </div>
+                          <div className="flex items-center text-muted-foreground text-xs">
+                            <GitBranch className="h-4 w-4 mr-1" />
+                            {story.numBranches}
+                          </div>
+                        </div>
+                        <Link href={`/explore/${story._id}`}>
+                          <Button variant="outline" size="sm">
+                            Read
+                          </Button>
+                        </Link>
+                      </div>
                     </div>
                   </div>
-                  <Link href={`/explore/${story._id}`}>
-                    <Button variant="outline" size="sm">
-                      Read
-                    </Button>
-                  </Link>
-                </div>
+                ))}
               </div>
-            ))}
+            </div>
+
+            {/* Carousel Navigation Buttons */}
+            <button className="absolute left-0 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background rounded-full p-2 shadow-md z-10" onClick={scrollPrev}>
+              <ChevronLeft className="h-5 w-5" />
+            </button>
+            <button className="absolute right-0 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background rounded-full p-2 shadow-md z-10" onClick={scrollNext}>
+              <ChevronRight className="h-5 w-5" />
+            </button>
           </div>
         </div>
+
         <div className="w-full sm:w-[80%] lg:w-[70%] flex items-center gap-4 my-16">
           <div className="flex-grow h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
           <div className="text-primary">◈</div>
           <div className="flex-grow h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
         </div>
+
         <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto p-6 rounded-lg shadow-lg bg-background/95">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold">Trending Branches</h2>
@@ -277,6 +307,7 @@ export default function Home() {
             ))}
           </div>
         </div>
+
         <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto mt-16 p-6 rounded-lg shadow-lg bg-card">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             <div className="flex flex-col items-center">
