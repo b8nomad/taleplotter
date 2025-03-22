@@ -10,10 +10,17 @@ import LoadingSpinner from "@/components/LoadingSpinner";
 
 import { BookText, GitBranch, Users, Heart } from "lucide-react";
 
+interface Stats {
+  stories?: number;
+  branches?: number;
+  storytellers?: number;
+}
+
 export default function Home() {
   const [loading, setLoading] = useState(false);
   const [featured, setFeatured] = useState([]);
   const [trending, setTrending] = useState([]);
+  const [stats, setStats] = useState<Stats>({});
 
   const { isLoaded, user } = useUser();
 
@@ -40,6 +47,10 @@ export default function Home() {
       .catch((err) => {
         console.error(err);
       });
+
+    axios.get("/api/stats").then((res) => {
+      setStats(res.data.data);
+    });
 
     setLoading(false);
   }, []);
@@ -242,17 +253,17 @@ export default function Home() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
             <div className="flex flex-col items-center">
               <BookText className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">120</h3>
+              <h3 className="text-2xl font-bold">{stats.stories}</h3>
               <p className="text-muted-foreground text-sm">Stories Created</p>
             </div>
             <div className="flex flex-col items-center">
               <GitBranch className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">450</h3>
+              <h3 className="text-2xl font-bold">{stats.branches}</h3>
               <p className="text-muted-foreground text-sm">Branches Written</p>
             </div>
             <div className="flex flex-col items-center">
               <Users className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">85</h3>
+              <h3 className="text-2xl font-bold">{stats.storytellers}</h3>
               <p className="text-muted-foreground text-sm">Active Storytellers</p>
             </div>
           </div>
