@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import axios from "axios";
 
 import { useUser } from "@clerk/nextjs";
 
@@ -27,6 +28,35 @@ const page = () => {
 
   function submitHandler(e: React.FormEvent) {
     e.preventDefault();
+    setLoading(true);
+
+    if (!title || !genre || !description || !content) {
+      setLoading(false);
+      return alert(`${!title ? "Title" : !genre ? "Genre" : !description ? "Description" : "Root Branch"} is required`);
+    }
+
+    axios
+      .post("/api/story", {
+        title,
+        genre,
+        description,
+        content,
+        author: user.id,
+      })
+      .then((res) => {
+        setLoading(false);
+        setTitle("");
+        setGenre("");
+        setDescription("");
+        setContent("");
+        setWordCount(0);
+        return alert("Story Created");
+      })
+      .catch((err) => {
+        console.error(err);
+        setLoading(false);
+        return alert("An error occurred. Please try again later.");
+      });
   }
 
   if (!isLoaded) {
