@@ -16,10 +16,24 @@ interface Stats {
   storytellers?: number;
 }
 
+interface Story {
+  _id: string;
+  author: string;
+  title: string;
+  genre: string;
+  description: string;
+  image: string;
+  rootBranch: string;
+  numVotes: number;
+  numBranches: number;
+  votes: [string];
+  createdAt: string;
+}
+
 export default function Home() {
-  const [loading, setLoading] = useState(false);
-  const [featured, setFeatured] = useState([]);
-  const [trending, setTrending] = useState([]);
+  const [loading, setLoading] = useState<boolean>(false);
+  const [featured, setFeatured] = useState<Story[]>([]);
+  const [trending, setTrending] = useState<Story[]>([]);
   const [stats, setStats] = useState<Stats>({});
 
   const { isLoaded, user } = useUser();
@@ -33,7 +47,10 @@ export default function Home() {
     axios
       .get("/api/story?sortBy=votes&limit=4")
       .then((res) => {
-        setFeatured(res.data.data);
+        const featuredUpdate = (story: Story[]) => {
+          setFeatured(story);
+        };
+        featuredUpdate(res.data.data);
       })
       .catch((err) => {
         console.error(err);
@@ -42,14 +59,20 @@ export default function Home() {
     axios
       .get("/api/story?sortBy=branches&limit=5")
       .then((res) => {
-        setTrending(res.data.data);
+        const trendingUpdate = (story: Story[]) => {
+          setTrending(story);
+        };
+        trendingUpdate(res.data.data);
       })
       .catch((err) => {
         console.error(err);
       });
 
     axios.get("/api/stats").then((res) => {
-      setStats(res.data.data);
+      const statsUpdate = (stats: Stats) => {
+        setStats(stats);
+      };
+      statsUpdate(res.data.data);
     });
 
     setLoading(false);
@@ -101,7 +124,6 @@ export default function Home() {
   }
 
   async function handleVote(storyId: string) {
-    console.log(featured);
     setLoading(true);
     axios
       .put("/api/story/vote", {
@@ -110,9 +132,15 @@ export default function Home() {
       })
       .then(() => {
         axios.get("/api/story?sortBy=votes&limit=4").then((res) => {
-          setFeatured(res.data.data);
+          const featuredUpdate = (story: Story[]) => {
+            setFeatured(story);
+          };
+          featuredUpdate(res.data.data);
           axios.get("/api/story?sortBy=branches&limit=5").then((res) => {
-            setTrending(res.data.data);
+            const trendingUpdate = (story: Story[]) => {
+              setTrending(story);
+            };
+            trendingUpdate(res.data.data);
             setLoading(false);
           });
         });
@@ -161,8 +189,8 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {featured.map((story) => (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 4xl:grid-cols-4 gap-6">
+            {featured.map((story: Story) => (
               <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
                 <div className="flex h-32">
                   <div className="w-1/3 bg-muted">
@@ -214,7 +242,7 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-6">
-            {trending.map((story) => (
+            {trending.map((story: Story) => (
               <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
                 <div className="p-4 border-b border-border">
                   <h3 className="text-lg font-semibold">{story.title}</h3>
