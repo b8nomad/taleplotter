@@ -9,6 +9,8 @@ import { useUser } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
+import { StoryCardSkeleton } from "@/components/StoryCardSkeleton";
+import { TrendingBranchSkeleton } from "@/components/TrendingBranchSkeleton";
 
 import { BookText, GitBranch, Users, Heart, ChevronLeft, ChevronRight } from "lucide-react";
 
@@ -38,10 +40,8 @@ export default function Home() {
   const [trending, setTrending] = useState<Story[]>([]);
   const [stats, setStats] = useState<Stats>({});
 
-  // Initialize Embla Carousel with Autoplay plugin
   const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true }, [Autoplay({ delay: 4000, stopOnInteraction: false })]);
 
-  // Navigation buttons for carousel
   const scrollPrev = useCallback(() => {
     if (emblaApi) emblaApi.scrollPrev();
   }, [emblaApi]);
@@ -139,29 +139,26 @@ export default function Home() {
 
   async function handleVote(storyId: string) {
     setLoading(true);
-    axios
-      .put("/api/story/vote", {
+    try {
+      await axios.put("/api/story/vote", {
         storyId,
         userId,
-      })
-      .then(() => {
-        axios.get("/api/story?sortBy=votes&limit=10").then((res) => {
-          const featuredUpdate = (story: Story[]) => {
-            setFeatured(story);
-          };
-          featuredUpdate(res.data.data);
-          axios.get("/api/story?sortBy=branches&limit=5").then((res) => {
-            const trendingUpdate = (story: Story[]) => {
-              setTrending(story);
-            };
-            trendingUpdate(res.data.data);
-            setLoading(false);
-          });
-        });
-      })
-      .catch((err) => {
-        setLoading(false);
       });
+
+      if (featured.some((story) => story._id === storyId)) {
+        const featuredRes = await axios.get("/api/story?sortBy=votes&limit=10");
+        setFeatured(featuredRes.data.data);
+      }
+
+      if (trending.some((story) => story._id === storyId)) {
+        const trendingRes = await axios.get("/api/story?sortBy=branches&limit=5");
+        setTrending(trendingRes.data.data);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
   }
 
   if (!isLoaded) return <LoadingSpinner />;
@@ -170,27 +167,49 @@ export default function Home() {
     <>
       {loading && <LoadingSpinner />}
       <div className="flex flex-col items-center justify-center">
-        <div className="flex text-center flex-col w-full sm:w-[80%] lg:w-[70%] h-screen rounded-lg border border-primary/10 bg-accent py-15 sm:p-15">
-          <div className="flex flex-col items-center mb-10">
-            <hr className="w-full border-primary/20 border-[1px]" />
-            <div className="bg-gradient-to-r from-primary to-primary/80 -translate-y-6 text-accent p-5 rounded-full text-3xl shadow-lg flex items-center justify-center h-16 w-16 aspect-square font-extrabold">
-              <span className="animate-pulse">TP</span>
-            </div>
+        <div className="flex text-center flex-col w-full sm:w-[80%] lg:w-[70%] min-h-[50vh] sm:min-h-[60vh] rounded-lg border border-primary/10 bg-accent p-6 sm:p-8 lg:p-12 relative overflow-hidden">
+          <div className="absolute inset-0 opacity-5">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <pattern id="grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5" />
+              </pattern>
+              <rect width="100" height="100" fill="url(#grid)" />
+            </svg>
           </div>
-          <div className="flex flex-col gap-8 bg-card shadow-lg rounded-xl px-5 py-15 sm:p-8 max-w-3xl mx-auto">
-            <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Collaborate, Create and Explore Stories Together</h1>
-            <p className="text-lg text-muted-foreground">Join our community of storytellers and contribute to branching narratives. Every paragraph can take a story in a new direction. What will you write?</p>
-            <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center mt-4">
-              <Link href="/pen">
-                <Button size="lg" className="font-medium">
-                  Create New Story
-                </Button>
-              </Link>
-              <Link href="/explore">
-                <Button variant="secondary" size="lg" className="font-medium">
-                  Explore Stories
-                </Button>
-              </Link>
+
+          <div
+            className="absolute inset-0 opacity-10"
+            style={{
+              backgroundImage: 'url("/images/city-background.jpg")',
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat",
+            }}
+          />
+
+          <div className="relative z-10">
+            <div className="flex flex-col items-center mb-8 sm:mb-10">
+              <hr className="w-full border-primary/20 border-[1px]" />
+              <div className="bg-gradient-to-r from-primary to-primary/80 -translate-y-6 text-accent p-5 rounded-full text-3xl shadow-lg flex items-center justify-center h-16 w-16 aspect-square font-extrabold">
+                <span className="animate-pulse">TP</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-6 sm:gap-8 bg-card shadow-lg rounded-xl px-4 sm:px-6 lg:px-8 py-8 sm:py-10 max-w-3xl mx-auto">
+              <h1 className="text-3xl sm:text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent">Collaborate, Create and Explore Stories Together</h1>
+              <p className="text-base sm:text-lg text-muted-foreground">Join our community of storytellers and contribute to branching narratives. Every paragraph can take a story in a new direction. What will you write?</p>
+              <div className="flex flex-col sm:flex-row flex-wrap gap-4 justify-center mt-2">
+                <Link href="/pen">
+                  <Button size="lg" className="font-medium w-full sm:w-auto">
+                    Create New Story
+                  </Button>
+                </Link>
+                <Link href="/explore">
+                  <Button variant="secondary" size="lg" className="font-medium w-full sm:w-auto">
+                    Explore Stories
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -206,48 +225,53 @@ export default function Home() {
           <div className="relative">
             <div className="overflow-hidden" ref={emblaRef}>
               <div className="flex">
-                {featured.map((story: Story) => (
-                  <div key={story._id} className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.33%] p-3">
-                    <div className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full h-full">
-                      <div className="flex h-32">
-                        <div className="w-1/3 bg-muted">
-                          <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
-                        </div>
-                        <div className="w-2/3 p-3 flex flex-col justify-center">
-                          <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
-                          <h3 className="font-semibold line-clamp-2">{story.title}</h3>
-                          <p className="text-xs text-muted-foreground mt-1">by {story.author}</p>
-                        </div>
+                {!featured.length
+                  ? Array.from({ length: 3 }).map((_, i) => (
+                      <div key={i} className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.33%] p-3">
+                        <StoryCardSkeleton />
                       </div>
-
-                      <div className="p-3 flex-1">
-                        <p className="text-sm text-muted-foreground line-clamp-3">{story.description}</p>
-                      </div>
-
-                      <div className="p-3 border-t border-border flex items-center justify-between">
-                        <div className="flex items-center space-x-3">
-                          <div className="flex items-center text-muted-foreground text-xs">
-                            <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
-                            {story.numVotes}
+                    ))
+                  : featured.map((story: Story) => (
+                      <div key={story._id} className="flex-[0_0_100%] sm:flex-[0_0_50%] lg:flex-[0_0_33.33%] p-3">
+                        <div className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full h-full">
+                          <div className="flex h-32">
+                            <div className="w-1/3 bg-muted">
+                              <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
+                            </div>
+                            <div className="w-2/3 p-3 flex flex-col justify-center">
+                              <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
+                              <h3 className="font-semibold line-clamp-2">{story.title}</h3>
+                              <p className="text-xs text-muted-foreground mt-1">by {story.author}</p>
+                            </div>
                           </div>
-                          <div className="flex items-center text-muted-foreground text-xs">
-                            <GitBranch className="h-4 w-4 mr-1" />
-                            {story.numBranches}
+
+                          <div className="p-3 flex-1">
+                            <p className="text-sm text-muted-foreground line-clamp-3">{story.description}</p>
+                          </div>
+
+                          <div className="p-3 border-t border-border flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                              <div className="flex items-center text-muted-foreground text-xs">
+                                <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
+                                {story.numVotes}
+                              </div>
+                              <div className="flex items-center text-muted-foreground text-xs">
+                                <GitBranch className="h-4 w-4 mr-1" />
+                                {story.numBranches}
+                              </div>
+                            </div>
+                            <Link href={`/explore/${story._id}`}>
+                              <Button variant="outline" size="sm">
+                                Read
+                              </Button>
+                            </Link>
                           </div>
                         </div>
-                        <Link href={`/explore/${story._id}`}>
-                          <Button variant="outline" size="sm">
-                            Read
-                          </Button>
-                        </Link>
                       </div>
-                    </div>
-                  </div>
-                ))}
+                    ))}
               </div>
             </div>
 
-            {/* Carousel Navigation Buttons */}
             <button className="absolute left-0 top-1/2 -translate-y-1/2 bg-background/80 hover:bg-background rounded-full p-2 shadow-md z-10" onClick={scrollPrev}>
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -272,61 +296,84 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col gap-4 sm:gap-6">
-            {trending.map((story: Story) => (
-              <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
-                <div className="p-3 sm:p-4 border-b border-border">
-                  <h3 className="text-base sm:text-lg font-semibold line-clamp-1">{story.title}</h3>
-                </div>
-
-                <div className="p-3 sm:p-4 flex-1">
-                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3">{story.description.length > 300 ? story.description.substring(0, 300) + "..." : story.description}</p>
-                </div>
-
-                <div className="p-3 sm:p-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                  <div className="flex justify-between items-center gap-2 sm:gap-3">
-                    <div className="flex  items-center space-x-2">
-                      <div className="flex items-center text-muted-foreground text-xs">
-                        <GitBranch className="h-4 w-4 mr-1" />
-                        {story.numBranches}
-                      </div>
-                      <div className="flex items-center text-muted-foreground text-xs">
-                        <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
-                        {story.numVotes}
-                      </div>
+            {!trending.length
+              ? Array.from({ length: 3 }).map((_, i) => <TrendingBranchSkeleton key={i} />)
+              : trending.map((story: Story) => (
+                  <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
+                    <div className="p-3 sm:p-4 border-b border-border">
+                      <h3 className="text-base sm:text-lg font-semibold line-clamp-1">{story.title}</h3>
                     </div>
-                    <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
-                      <div className="text-muted-foreground text-xs">by {story.author}</div>
-                      <div className="text-muted-foreground text-xs hidden sm:block">•</div>
-                      <div className="text-muted-foreground text-xs">{convertTime(story.createdAt)}</div>
+
+                    <div className="p-3 sm:p-4 flex-1">
+                      <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3">{story.description.length > 300 ? story.description.substring(0, 300) + "..." : story.description}</p>
+                    </div>
+
+                    <div className="p-3 sm:p-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                      <div className="flex justify-between items-center gap-2 sm:gap-3">
+                        <div className="flex  items-center space-x-2">
+                          <div className="flex items-center text-muted-foreground text-xs">
+                            <GitBranch className="h-4 w-4 mr-1" />
+                            {story.numBranches}
+                          </div>
+                          <div className="flex items-center text-muted-foreground text-xs">
+                            <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
+                            {story.numVotes}
+                          </div>
+                        </div>
+                        <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+                          <div className="text-muted-foreground text-xs">by {story.author}</div>
+                          <div className="text-muted-foreground text-xs hidden sm:block">•</div>
+                          <div className="text-muted-foreground text-xs">{convertTime(story.createdAt)}</div>
+                        </div>
+                      </div>
+                      <Link href={`/explore/${story._id}`} className="sm:ml-auto">
+                        <Button variant="outline" className="w-full sm:w-fit" size="sm">
+                          Read
+                        </Button>
+                      </Link>
                     </div>
                   </div>
-                  <Link href={`/explore/${story._id}`} className="sm:ml-auto">
-                    <Button variant="outline" className="w-full sm:w-fit" size="sm">
-                      Read
-                    </Button>
-                  </Link>
-                </div>
-              </div>
-            ))}
+                ))}
           </div>
         </div>
 
-        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto mt-16 p-6 rounded-lg shadow-lg bg-card">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
-            <div className="flex flex-col items-center">
-              <BookText className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">{stats.stories}</h3>
-              <p className="text-muted-foreground text-sm">Stories Created</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <GitBranch className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">{stats.branches}</h3>
-              <p className="text-muted-foreground text-sm">Branches Written</p>
-            </div>
-            <div className="flex flex-col items-center">
-              <Users className="h-10 w-10 text-primary mb-2" />
-              <h3 className="text-2xl font-bold">{stats.storytellers}</h3>
-              <p className="text-muted-foreground text-sm">Active Storytellers</p>
+        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto mt-16 p-6 rounded-lg shadow-lg bg-card relative overflow-hidden">
+          <div className="absolute inset-0 opacity-5">
+            <svg className="w-full h-full" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <pattern id="stats-grid" width="10" height="10" patternUnits="userSpaceOnUse">
+                <path d="M 10 0 L 0 0 0 10" fill="none" stroke="currentColor" strokeWidth="0.5" />
+              </pattern>
+              <rect width="100" height="100" fill="url(#stats-grid)" />
+            </svg>
+          </div>
+
+          <div
+            className="absolute inset-0 opacity-5"
+            style={{
+              backgroundImage: 'url("/images/peeps.svg")',
+              backgroundSize: "cover",
+              backgroundPosition: "center",
+              backgroundRepeat: "no-repeat",
+            }}
+          />
+
+          <div className="relative z-10">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+              <div className="flex flex-col items-center">
+                <BookText className="h-10 w-10 text-primary mb-2" />
+                <h3 className="text-2xl font-bold">{stats.stories}</h3>
+                <p className="text-muted-foreground text-sm">Stories Created</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <GitBranch className="h-10 w-10 text-primary mb-2" />
+                <h3 className="text-2xl font-bold">{stats.branches}</h3>
+                <p className="text-muted-foreground text-sm">Branches Written</p>
+              </div>
+              <div className="flex flex-col items-center">
+                <Users className="h-10 w-10 text-primary mb-2" />
+                <h3 className="text-2xl font-bold">{stats.storytellers}</h3>
+                <p className="text-muted-foreground text-sm">Active Storytellers</p>
+              </div>
             </div>
           </div>
         </div>
