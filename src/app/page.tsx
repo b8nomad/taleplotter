@@ -263,42 +263,45 @@ export default function Home() {
           <div className="flex-grow h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent" />
         </div>
 
-        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto p-6 rounded-lg shadow-lg bg-background/95">
-          <div className="flex justify-between items-center mb-6">
-            <h2 className="text-2xl font-bold">Trending Branches</h2>
-            <Link href="/branches" className="text-primary hover:underline">
+        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto p-4 sm:p-6 rounded-lg shadow-lg bg-background/95">
+          <div className="flex justify-between items-center mb-4 sm:mb-6">
+            <h2 className="text-xl sm:text-2xl font-bold">Trending Branches</h2>
+            <Link href="/branches" className="text-primary hover:underline text-sm sm:text-base">
               View all
             </Link>
           </div>
 
-          <div className="flex flex-col gap-6">
+          <div className="flex flex-col gap-4 sm:gap-6">
             {trending.map((story: Story) => (
               <div key={story._id} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full">
-                <div className="p-4 border-b border-border">
-                  <h3 className="text-lg font-semibold">{story.title}</h3>
+                <div className="p-3 sm:p-4 border-b border-border">
+                  <h3 className="text-base sm:text-lg font-semibold line-clamp-1">{story.title}</h3>
                 </div>
 
-                <div className="p-4 flex-1">
-                  <p className="text-sm text-muted-foreground">{story.description.length > 300 ? story.description.substring(0, 300) + "..." : story.description}</p>
+                <div className="p-3 sm:p-4 flex-1">
+                  <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2 sm:line-clamp-3">{story.description.length > 300 ? story.description.substring(0, 300) + "..." : story.description}</p>
                 </div>
 
-                <div className="p-4 border-t border-border flex items-center justify-between">
-                  <div className="flex items-center space-x-3">
-                    <div className="flex items-center space-x-3">
-                      <div className="flex items-center text-muted-foreground text-xs">
-                        <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
-                        {story.numVotes}
-                      </div>
+                <div className="p-3 sm:p-4 border-t border-border flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                  <div className="flex justify-between items-center gap-2 sm:gap-3">
+                    <div className="flex  items-center space-x-2">
                       <div className="flex items-center text-muted-foreground text-xs">
                         <GitBranch className="h-4 w-4 mr-1" />
                         {story.numBranches}
                       </div>
+                      <div className="flex items-center text-muted-foreground text-xs">
+                        <button onClick={() => handleVote(story._id)}>{voteCheck(story.votes) ? <span className="text-lg mr-1">❤</span> : <Heart className="h-4 w-4 mr-1" />}</button>
+                        {story.numVotes}
+                      </div>
                     </div>
-                    <div className="text-muted-foreground text-xs">by {story.author}</div>
-                    <div className="text-muted-foreground text-xs">• {convertTime(story.createdAt)}</div>
+                    <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-2">
+                      <div className="text-muted-foreground text-xs">by {story.author}</div>
+                      <div className="text-muted-foreground text-xs hidden sm:block">•</div>
+                      <div className="text-muted-foreground text-xs">{convertTime(story.createdAt)}</div>
+                    </div>
                   </div>
-                  <Link href={`/explore/${story._id}`}>
-                    <Button variant="outline" size="sm">
+                  <Link href={`/explore/${story._id}`} className="sm:ml-auto">
+                    <Button variant="outline" className="w-full sm:w-fit" size="sm">
                       Read
                     </Button>
                   </Link>
