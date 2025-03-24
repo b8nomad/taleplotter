@@ -191,7 +191,7 @@ export default function StoryPage() {
     <>
       {loading && <LoadingSpinner />}
       {story && (
-        <div className="flex flex-col items-center justify-center p-8">
+        <div className="flex flex-col items-center justify-center sm:p-8">
           <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8 relative overflow-hidden border">
             <div className="flex items-start justify-between mb-6">
               <div
@@ -269,9 +269,9 @@ export default function StoryPage() {
           </div>
 
           <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8  border">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold">Story Board</h2>
-              <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold mb-4 sm:mb-0">Story Board</h2>
+              <div className="flex w-full sm:w-fit justify-between sm:items-center gap-4">
                 <div className="flex items-center gap-2">
                   <span className="text-sm">Tree View</span>
                   <Switch checked={isTreeView} onCheckedChange={setIsTreeView} />
@@ -296,8 +296,8 @@ export default function StoryPage() {
                     {selectedBranches &&
                       selectedBranches.map((branch) => (
                         <div key={branch._id}>
-                          <div className="flex gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
-                            <img src={"http://localhost:3000/" + branch.image} alt={branch.storyId} height={100} width={100} className="rounded-lg border border-dashed" />
+                          <div className="flex flex-col sm:flex-row gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
+                            <img src={"http://localhost:3002/" + branch.image} alt={branch.storyId} className="rounded-lg border border-dashed w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium mb-2">{branch.content}</p>
@@ -311,11 +311,11 @@ export default function StoryPage() {
                       ))}
                     {branches &&
                       branches.map((branch) => (
-                        <div key={branch._id} className="ml-16 relative">
+                        <div key={branch._id} className="ml-10 sm:ml-16 relative">
                           <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
                           <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
-                          <div className="flex gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
-                            <img src={"http://localhost:3000/" + branch.image} alt={branch.storyId} height={100} width={100} className="rounded-lg border" />
+                          <div className="flex flex-col sm:flex-row gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
+                            <img src={"http://localhost:3002/" + branch.image} alt={branch.storyId} className="rounded-lg border w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium mb-2">{branch.content}</p>
@@ -329,7 +329,7 @@ export default function StoryPage() {
                       ))}
 
                     {branches && branches.length < 5 && (
-                      <div className="ml-16 relative mt-4">
+                      <div className="ml-10 sm:ml-16 relative mt-4">
                         <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
                         <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
                         {userId ? (
