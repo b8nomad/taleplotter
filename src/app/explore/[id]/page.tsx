@@ -1,9 +1,362 @@
-import React from 'react'
+"use client";
+import React, { useState, useEffect, ReactEventHandler } from "react";
+import { useParams } from "next/navigation";
+import axios from "axios";
+import { Share2, Heart, BookText, Users, Eye, Download, ChevronRight, PenTool, GitBranch } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
+import LoadingSpinner from "@/components/LoadingSpinner";
+import { useUser } from "@clerk/clerk-react";
+import BranchSkeleton from "@/components/BranchSkeleton";
 
-const page = () => {
-  return (
-    <div>page</div>
-  )
+interface Story {
+  _id: string;
+  title: string;
+  author: string;
+  genre: string;
+  description: string;
+  image: string;
+  numVotes: number;
+  numBranches: number;
+  contributors: number;
+  views: number;
+  votes: string[];
+  rootBranch: Branch;
+  createdAt: string;
 }
 
-export default page
+interface Branch {
+  _id: string;
+  storyId: string;
+  author: string;
+  content: string;
+  image: string;
+  votes: [string];
+  branches: [string];
+  createdAt: string;
+}
+
+export default function StoryPage() {
+  const { id } = useParams();
+  const [story, setStory] = useState<Story | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [isTreeView, setIsTreeView] = useState(false);
+  const [selectedBranches, setSelectedBranches] = useState<Branch[]>([]);
+  const [activeBranch, setActiveBranch] = useState<Branch>();
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [writeInput, setWriteInput] = useState("");
+
+  const { isLoaded, user } = useUser();
+
+  const userId = user ? user.id : null;
+
+  function convertTime(timestamp: string): string {
+    const now = new Date();
+    const date = new Date(timestamp);
+    const seconds = Math.floor((now.getTime() - date.getTime()) / 1000);
+
+    if (seconds < 60) return "just now";
+    const minutes = Math.floor(seconds / 60);
+    if (minutes < 60) return `${minutes}m ago`;
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h ago`;
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d ago`;
+    const weeks = Math.floor(days / 7);
+    if (weeks < 4) return `${weeks}w ago`;
+    const months = Math.floor(days / 30);
+    if (months < 12) return `${months}mo ago`;
+    const years = Math.floor(days / 365);
+    return `${years}y ago`;
+  }
+
+  async function copyToClipboard() {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      alert("Link copied to clipboard!");
+    } catch (err) {
+      console.error("Failed to copy:", err);
+      alert("Failed to copy link to clipboard!");
+    }
+  }
+
+  useEffect(() => {
+    setLoading(true);
+    const fetchStory = async () => {
+      try {
+        const res = await axios.get(`/api/story/${id}`);
+        if (res.data && res.data.data) {
+          setStory(res.data.data);
+          if (res.data.data.rootBranch) {
+            const activeUpdate = (branch: Branch) => {
+              setActiveBranch(branch);
+            };
+            const selectedUpdate = (branch: Branch) => {
+              setSelectedBranches([branch]);
+            };
+            activeUpdate(res.data.data.rootBranch);
+            selectedUpdate(res.data.data.rootBranch);
+            axios.get(`/api/branch?id=${res.data.data.rootBranch._id}`).then((res) => {
+              setBranches(res.data.data);
+            });
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching story:", error);
+      }
+    };
+
+    if (id) {
+      fetchStory().then(() => setLoading(false));
+    }
+  }, [id]);
+
+  async function handleBranchSelect(branch: Branch) {
+    setLoading(true);
+    setActiveBranch(branch);
+
+    const branchIndex = selectedBranches.findIndex((b) => b._id === branch._id);
+    if (branchIndex === -1) {
+      setSelectedBranches([...selectedBranches, branch]);
+    } else {
+      setSelectedBranches(selectedBranches.slice(0, branchIndex + 1));
+    }
+
+    try {
+      const res = await axios.get(`/api/branch?id=${branch._id}`);
+      setBranches(res.data.data);
+      setLoading(false);
+    } catch (error) {
+      console.error("Error fetching branches:", error);
+      setLoading(false);
+    }
+  }
+
+  async function handleVote(storyId: string) {
+    setLoading(true);
+    try {
+      await axios.put("/api/story/vote", {
+        storyId,
+        userId,
+      });
+      const res = await axios.get(`/api/story/${id}`);
+      if (res.data && res.data.data) {
+        setStory(res.data.data);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleWriteBranch(parentId: string) {
+    setLoading(true);
+    try {
+      await axios.post("/api/branch", {
+        storyId: id,
+        parentId,
+        userId,
+        content: writeInput,
+      });
+
+      const res = await axios.get(`/api/story/${id}`);
+      if (res.data && res.data.data) {
+        setStory(res.data.data);
+        if (res.data.data.rootBranch) {
+          const activeUpdate = (branch: Branch) => {
+            setActiveBranch(branch);
+          };
+          const selectedUpdate = (branch: Branch) => {
+            setSelectedBranches([branch]);
+          };
+          activeUpdate(res.data.data.rootBranch);
+          selectedUpdate(res.data.data.rootBranch);
+          axios.get(`/api/branch?id=${res.data.data.rootBranch._id}`).then((res) => {
+            setBranches(res.data.data);
+          });
+        }
+      }
+      setWriteInput("");
+      setLoading(false);
+    } catch (err) {
+      console.error(err);
+      setLoading(false);
+    }
+  }
+
+  if (!isLoaded) return <LoadingSpinner />;
+
+  return (
+    <>
+      {loading && <LoadingSpinner />}
+      {story && (
+        <div className="flex flex-col items-center justify-center p-8">
+          <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8 relative overflow-hidden border">
+            <div className="flex items-start justify-between mb-6">
+              <div
+                className="absolute inset-0 opacity-10"
+                style={{
+                  backgroundImage: 'url("/images/landscape-background.jpg")',
+
+                  backgroundSize: "cover",
+                  backgroundPosition: "center",
+                  backgroundRepeat: "no-repeat",
+                }}
+              />
+              <div className="flex items-start gap-4">
+                <img src={story.image} alt={story.title} height={100} width={100} className="rounded-lg border-2 border-secondary shadow-lg" />
+                <div>
+                  <h1 className="text-3xl font-bold mb-2">{story.title}</h1>
+                  <div className="flex items-center gap-3 text-sm text-primary">
+                    <span className="bg-primary text-secondary px-2 py-1 rounded">{story.genre}</span>
+                    <span>by {story.author}</span>
+                    <span>{convertTime(story.createdAt)}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="flex gap-2">
+                <Button variant="outline" size="icon" className="z-0" onClick={copyToClipboard}>
+                  <Share2 className="h-4 w-4" />
+                </Button>
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="z-0"
+                  onClick={() => {
+                    if (userId) {
+                      handleVote(story._id);
+                    }
+                    return alert("Please sign in to vote!");
+                  }}>
+                  <Heart className="h-4 w-4" />
+                </Button>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-4 gap-4 mb-6">
+              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
+                <GitBranch className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+                <div className="flex flex-col items-start">
+                  <div className="font-semibold">{story.numBranches}</div>
+                  <div className="text-sm text-muted-foreground">Branches</div>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
+                <Heart className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+                <div className="flex flex-col items-start">
+                  <div className="font-semibold">{story.numVotes}</div>
+                  <div className="text-sm text-muted-foreground">Votes</div>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
+                <Users className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+                <div className="flex flex-col items-start">
+                  <div className="font-semibold">{story.contributors}</div>
+                  <div className="text-sm text-muted-foreground">Contributors</div>
+                </div>
+              </div>
+              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
+                <Eye className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+                <div className="flex flex-col items-start">
+                  <div className="font-semibold">{story.views}</div>
+                  <div className="text-sm text-muted-foreground">Views</div>
+                </div>
+              </div>
+            </div>
+
+            <p className="text-primary bg-accent border rounded-lg p-4">{story.description}</p>
+          </div>
+
+          <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8  border">
+            <div className="flex justify-between items-center mb-6">
+              <h2 className="text-2xl font-bold">Story Board</h2>
+              <div className="flex items-center gap-4">
+                <div className="flex items-center gap-2">
+                  <span className="text-sm">Tree View</span>
+                  <Switch checked={isTreeView} onCheckedChange={setIsTreeView} />
+                </div>
+                <Button variant="outline" size="sm" onClick={() => alert("Coming soon...")}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Save as PDF
+                </Button>
+              </div>
+            </div>
+
+            {isTreeView ? (
+              <div className="w-full overflow-auto">
+                <div className="min-h-[500px] flex items-center justify-center text-muted-foreground">Tree view coming soon...</div>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {loading ? (
+                  Array.from({ length: 3 }).map((_, i) => <BranchSkeleton key={i} />)
+                ) : (
+                  <>
+                    {selectedBranches &&
+                      selectedBranches.map((branch) => (
+                        <div key={branch._id}>
+                          <div className="flex gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
+                            <img src={"http://localhost:3000/" + branch.image} alt={branch.storyId} height={100} width={100} className="rounded-lg border border-dashed" />
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-medium mb-2">{branch.content}</p>
+                                <div className="text-sm text-muted-foreground">
+                                  by {branch.author} • {convertTime(branch.createdAt)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+                    {branches &&
+                      branches.map((branch) => (
+                        <div key={branch._id} className="ml-16 relative">
+                          <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
+                          <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
+                          <div className="flex gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
+                            <img src={"http://localhost:3000/" + branch.image} alt={branch.storyId} height={100} width={100} className="rounded-lg border" />
+                            <div className="flex items-center justify-between">
+                              <div>
+                                <p className="font-medium mb-2">{branch.content}</p>
+                                <div className="text-sm text-muted-foreground">
+                                  by {branch.author} • {convertTime(branch.createdAt)}
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
+
+                    {branches && branches.length < 5 && (
+                      <div className="ml-16 relative mt-4">
+                        <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
+                        <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
+                        {userId ? (
+                          <>
+                            <div className="flex gap-3 bg-accent/20 p-4 rounded-lg border">
+                              <textarea value={writeInput} onChange={(e) => setWriteInput(e.target.value)} placeholder="Write your branch here..." className="w-full h-24 p-2 rounded-md border outline-primary bg-background resize-none" />
+                            </div>
+                            <Button size="lg" className="mt-4" onClick={() => handleWriteBranch(activeBranch?._id)}>
+                              <PenTool className="h-4 w-4 mr-2" />
+                              Write a Branch
+                            </Button>
+                          </>
+                        ) : (
+                          <div className="flex gap-3 bg-accent/20 p-4 rounded-lg border">
+                            <textarea placeholder="Write your branch here..." value={""} onChange={() => alert("Please sign in to write!")} className="w-full h-24 p-2 rounded-md border outline-primary bg-background resize-none" />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+      {!story && !loading && <div>Story not found!</div>}
+    </>
+  );
+}

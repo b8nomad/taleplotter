@@ -55,16 +55,14 @@ const page = () => {
 
   return (
     <div className="flex flex-col items-center justify-center p-8">
-      {/* Header */}
+
       <div className="w-full sm:w-[80%] lg:w-[70%] mb-8">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent mb-4">Explore Stories</h1>
         <p className="text-lg text-muted-foreground">Discover amazing stories and their branches created by our community</p>
       </div>
-      {/* Search */}
       <div className="w-full sm:w-[80%] lg:w-[70%] mb-8">
         <SearchInput />
       </div>
-      {/* Filters */}
       <div className="w-full sm:w-[80%] lg:w-[70%] bg-card rounded-lg shadow-md p-4 mb-8">
         <div className="flex flex-wrap gap-4">
           <Button variant="outline" size="sm">
@@ -85,7 +83,6 @@ const page = () => {
         </div>
       </div>
 
-      {/* Stories Grid */}
       <div className="w-full sm:w-[80%] lg:w-[70%] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {stories.map((story) => (
           <div key={story.id} className="bg-card rounded-lg shadow-md overflow-hidden">

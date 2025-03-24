@@ -27,7 +27,7 @@ const Navigation = () => {
     { name: "Home", link: "/", icon: <House size={20} /> },
     { name: "Pen", link: "/pen", icon: <NotebookPen size={20} /> },
     { name: "Explore", link: "/explore", icon: <BookOpenText size={20} /> },
-    { name: "Donate", link: "/donate", icon: <HandHeart size={20} /> },
+    { name: "Buy Coffee", link: "/donate", icon: <HandHeart size={20} /> },
   ];
 
   useEffect(() => {

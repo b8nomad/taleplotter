@@ -70,9 +70,6 @@ export async function GET(req: NextRequest) {
         },
         {
           $addFields: {
-            numBranches: {
-              $size: "$branches",
-            },
             numVotes: {
               $size: "$votes",
             },
@@ -96,7 +93,8 @@ export async function GET(req: NextRequest) {
       const storiesWithAuthors = await Promise.all(
         stories.map(async (story) => {
           const author = await clerk.users.getUser(story.author);
-          return { ...story, author: author.fullName };
+          const numBranches = await branch.countDocuments({ storyId: story._id });
+          return { ...story, author: author.fullName, numBranches };
         })
       );
 

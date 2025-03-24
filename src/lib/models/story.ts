@@ -8,6 +8,7 @@ export interface IStory extends Document {
   description: string;
   image: string;
   rootBranch: string;
+  views: number;
   votes: [string];
   createdAt: Date;
 }
@@ -21,6 +22,7 @@ const StorySchema: Schema = new Schema({
   image: { type: String, default: "images/storyPlaceholder.jpg", required: true },
   rootBranch: { type: String },
   votes: { type: [String], default: [], required: true },
+  views: { type: Number, default: 0, required: true },
   branches: { type: [String], default: [], required: true },
   createdAt: { type: Date, default: Date.now(), required: true },
 });

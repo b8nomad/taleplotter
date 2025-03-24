@@ -53,7 +53,6 @@ export default function Home() {
   const { isLoaded, user } = useUser();
 
   const userId = user ? user.id : null;
-  console.log(userId);
 
   useEffect(() => {
     setLoading(true);
