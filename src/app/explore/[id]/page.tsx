@@ -192,30 +192,29 @@ export default function StoryPage() {
       {loading && <LoadingSpinner />}
       {story && (
         <div className="flex flex-col items-center justify-center sm:p-8">
-          <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8 relative overflow-hidden border">
-            <div className="flex items-start justify-between mb-6">
+          <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-4 sm:p-8 relative overflow-hidden border">
+            <div className="flex flex-col sm:flex-row items-start justify-between mb-6 gap-4">
               <div
                 className="absolute inset-0 opacity-10"
                 style={{
                   backgroundImage: 'url("/images/landscape-background.jpg")',
-
                   backgroundSize: "cover",
                   backgroundPosition: "center",
                   backgroundRepeat: "no-repeat",
                 }}
               />
-              <div className="flex items-start gap-4">
-                <img src={story.image} alt={story.title} height={100} width={100} className="rounded-lg border-2 border-secondary shadow-lg" />
+              <div className="flex flex-col sm:flex-row items-start gap-4 w-full sm:w-auto">
+                <img src={story.image} alt={story.title} height={100} width={100} className="w-full sm:w-auto h-auto sm:h-[100px] object-cover rounded-lg border-2 border-secondary shadow-lg" />
                 <div>
-                  <h1 className="text-3xl font-bold mb-2">{story.title}</h1>
-                  <div className="flex items-center gap-3 text-sm text-primary">
+                  <h1 className="text-2xl sm:text-3xl font-bold mb-2">{story.title}</h1>
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm text-primary">
                     <span className="bg-primary text-secondary px-2 py-1 rounded">{story.genre}</span>
-                    <span>by {story.author}</span>
+                    <span>by {story.author}</span> •
                     <span>{convertTime(story.createdAt)}</span>
                   </div>
                 </div>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 w-full sm:w-auto justify-end">
                 <Button variant="outline" size="icon" className="z-0" onClick={copyToClipboard}>
                   <Share2 className="h-4 w-4" />
                 </Button>
@@ -234,38 +233,38 @@ export default function StoryPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-4 gap-4 mb-6">
-              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
-                <GitBranch className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
-                <div className="flex flex-col items-start">
-                  <div className="font-semibold">{story.numBranches}</div>
-                  <div className="text-sm text-muted-foreground">Branches</div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 lg:gap-4 mb-6">
+              <div className="flex items-center space-x-2 lg:space-x-3 bg-accent/50 p-2 lg:p-4 border rounded-lg">
+                <GitBranch className="bg-primary text-accent p-1 lg:p-2 rounded-lg h-8 w-8 min-w-[2rem] lg:h-10 lg:w-10 lg:min-w-[2.5rem]" />
+                <div className="flex flex-col items-start min-w-0">
+                  <div className="font-semibold truncate w-full">{story.numBranches}</div>
+                  <div className="text-xs lg:text-sm text-muted-foreground truncate w-full">Branches</div>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
-                <Heart className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+              <div className="flex items-center space-x-2 sm:space-x-3 bg-accent/50 p-2 sm:p-4 border rounded-lg">
+                <Heart className="bg-primary text-accent p-1 sm:p-2 rounded-lg h-8 sm:h-10 w-8 sm:w-10" />
                 <div className="flex flex-col items-start">
                   <div className="font-semibold">{story.numVotes}</div>
-                  <div className="text-sm text-muted-foreground">Votes</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">Votes</div>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
-                <Users className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+              <div className="flex items-center space-x-2 sm:space-x-3 bg-accent/50 p-2 sm:p-4 border rounded-lg">
+                <Users className="bg-primary text-accent p-1 sm:p-2 rounded-lg h-8 sm:h-10 w-8 sm:w-10" />
                 <div className="flex flex-col items-start">
                   <div className="font-semibold">{story.contributors}</div>
-                  <div className="text-sm text-muted-foreground">Contributors</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">Contributors</div>
                 </div>
               </div>
-              <div className="flex items-center space-x-3 bg-accent/50 p-4 border rounded-lg text-center">
-                <Eye className="bg-primary text-accent p-2 rounded-lg h-10 w-10" />
+              <div className="flex items-center space-x-2 sm:space-x-3 bg-accent/50 p-2 sm:p-4 border rounded-lg">
+                <Eye className="bg-primary text-accent p-1 sm:p-2 rounded-lg h-8 sm:h-10 w-8 sm:w-10" />
                 <div className="flex flex-col items-start">
                   <div className="font-semibold">{story.views}</div>
-                  <div className="text-sm text-muted-foreground">Views</div>
+                  <div className="text-xs sm:text-sm text-muted-foreground">Views</div>
                 </div>
               </div>
             </div>
 
-            <p className="text-primary bg-accent border rounded-lg p-4">{story.description}</p>
+            <p className="text-sm sm:text-base text-primary bg-accent border rounded-lg p-4">{story.description}</p>
           </div>
 
           <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8  border">
@@ -297,7 +296,7 @@ export default function StoryPage() {
                       selectedBranches.map((branch) => (
                         <div key={branch._id}>
                           <div className="flex flex-col sm:flex-row gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
-                            <img src={"http://localhost:3002/" + branch.image} alt={branch.storyId} className="rounded-lg border border-dashed w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
+                            <img src={"/" + branch.image} alt={branch.storyId} className="rounded-lg border border-dashed w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium mb-2">{branch.content}</p>
@@ -315,7 +314,7 @@ export default function StoryPage() {
                           <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
                           <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
                           <div className="flex flex-col sm:flex-row gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
-                            <img src={"http://localhost:3002/" + branch.image} alt={branch.storyId} className="rounded-lg border w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
+                            <img src={"/" + branch.image} alt={branch.storyId} className="rounded-lg border w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium mb-2">{branch.content}</p>

@@ -53,96 +53,95 @@ export async function GET(req: NextRequest) {
   const story = Story as Model<IStory>;
   const branch = Branch as Model<IBranch>;
 
-  const sortBy = req.nextUrl.searchParams.get("sortBy");
-  const limit = parseInt(req.nextUrl.searchParams.get("limit") || "10");
+  const searchQuery = req.nextUrl.searchParams.get("search") || "";
+  const category = req.nextUrl.searchParams.get("category") || "";
+  const page = parseInt(req.nextUrl.searchParams.get("page") || "1");
+  const limit = parseInt(req.nextUrl.searchParams.get("limit") || "3");
+  const skip = (page - 1) * limit;
+
   try {
     await connectDB();
     const clerk = await clerkClient();
-    if (sortBy === "votes") {
-      const stories = await story.aggregate([
-        {
-          $lookup: {
-            from: "branches",
-            localField: "rootBranch",
-            foreignField: "_id",
-            as: "branches",
-          },
-        },
-        {
-          $addFields: {
-            numVotes: {
-              $size: "$votes",
-            },
-          },
-        },
-        {
-          $sort: {
-            numVotes: -1,
-          },
-        },
-        {
-          $project: {
-            branches: 0,
-          },
-        },
-        {
-          $limit: limit,
-        },
-      ]);
 
-      const storiesWithAuthors = await Promise.all(
-        stories.map(async (story) => {
-          const author = await clerk.users.getUser(story.author);
-          const numBranches = await branch.countDocuments({ storyId: story._id });
-          return { ...story, author: author.fullName, numBranches };
-        })
-      );
+    // Build query conditions
+    const queryConditions: any = {};
 
-      return NextResponse.json({ message: "All Stories Fetched!", data: storiesWithAuthors }, { status: 200 });
+    if (searchQuery) {
+      queryConditions.$or = [{ title: { $regex: searchQuery, $options: "i" } }, { description: { $regex: searchQuery, $options: "i" } }];
     }
 
-    if (sortBy === "branches") {
-      const branches = await branch.find({ where: { storyId: req.nextUrl.searchParams.get("storyId") } });
-
-      const stories = await story.aggregate([
-        {
-          $lookup: {
-            from: "branches",
-            localField: "rootBranch",
-            foreignField: "_id",
-            as: "branches",
-          },
-        },
-        {
-          $addFields: {
-            numBranches: {
-              $size: "$branches",
-            },
-            numVotes: {
-              $size: "$votes",
-            },
-          },
-        },
-        {
-          $project: {
-            branches: 0,
-          },
-        },
-        {
-          $sort: { numBranches: -1 },
-        },
-      ]);
-
-      const storiesWithAuthors = await Promise.all(
-        stories.map(async (story) => {
-          const author = await clerk.users.getUser(story.author);
-          return { ...story, author: author.fullName };
-        })
-      );
-
-      return NextResponse.json({ message: "All Stories Fetched!", data: storiesWithAuthors }, { status: 200 });
+    if (category && category !== "All Stories") {
+      queryConditions.genre = category;
     }
+
+    const totalStories = await story.countDocuments(queryConditions);
+
+    const stories = await story.aggregate([
+      {
+        $match: queryConditions,
+      },
+      {
+        $lookup: {
+          from: "branches",
+          localField: "rootBranch",
+          foreignField: "_id",
+          as: "branches",
+        },
+      },
+      {
+        $addFields: {
+          numBranches: {
+            $size: "$branches",
+          },
+          numVotes: {
+            $size: "$votes",
+          },
+        },
+      },
+      {
+        $project: {
+          branches: 0,
+        },
+      },
+      {
+        $sort: { createdAt: -1 },
+      },
+      {
+        $skip: skip,
+      },
+      {
+        $limit: limit,
+      },
+    ]);
+
+    const storiesWithAuthors = await Promise.all(
+      stories.map(async (story) => {
+        const author = await clerk.users.getUser(story.author);
+        return { ...story, author: author.fullName };
+      })
+    );
+
+    return NextResponse.json(
+      {
+        message: "Stories Fetched!",
+        data: storiesWithAuthors,
+        pagination: {
+          total: totalStories,
+          page,
+          totalPages: Math.ceil(totalStories / limit),
+          hasMore: skip + stories.length < totalStories,
+        },
+      },
+      { status: 200 }
+    );
   } catch (error) {
-    return NextResponse.json({ message: error.message }, { status: 500 });
+    console.error("Story API Error:", error);
+    return NextResponse.json(
+      {
+        message: "Internal server error",
+        error: error.message,
+      },
+      { status: 500 }
+    );
   }
 }
