@@ -1,13 +1,26 @@
 import { Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import Image from "next/image";
+
+// Define proper types instead of any
+interface Branch {
+  _id: string;
+  storyId: string;
+  author: string;
+  content: string;
+  image: string;
+  votes: string[];
+  branches: string[];
+  createdAt: string;
+}
 
 interface BranchCardProps {
   isLoading?: boolean;
   isSelected?: boolean;
-  branch?: any;
+  branch?: Branch; // Replace any with Branch type
   userId?: string;
   onVote?: (branchId: string, type: string) => void;
-  onSelect?: (branch: any) => void;
+  onSelect?: (branch: Branch) => void; // Replace any with Branch type
   convertTime?: (timestamp: string) => string;
 }
 
@@ -46,7 +59,9 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
         </>
       )}
       <div className={`flex flex-col sm:flex-row gap-3 p-4 rounded-lg border ${isSelected ? "border-dashed bg-accent/50" : "bg-accent/20 cursor-pointer"}`} onClick={() => !isSelected && onSelect && onSelect(branch)}>
-        <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
+
+
+        <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} width={150} height={100} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
         <div className={`flex items-center justify-between ${isSelected ? "flex-1" : ""}`}>
           <div>
             <p className="font-medium mb-2">{branch.content}</p>
@@ -62,9 +77,7 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
               <Button variant="outline" size="icon" className="z-0 relative animate-pulse" disabled>
                 <div className="h-4 w-4 bg-muted rounded-full"></div>
                 <div className="absolute -top-2 -right-2">
-                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">
-                    <div className="h-4 w-4 bg-muted rounded-full"></div>
-                  </span>
+                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
                 </div>
               </Button>
             ) : hasUserVoted ? (

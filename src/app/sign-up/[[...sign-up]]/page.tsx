@@ -1,31 +1,20 @@
 "use client";
-import React, { useEffect, useState } from "react";
-
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import LoadingSpinner from "@/components/LoadingSpinner";
-
+import React, { useState, useEffect } from "react";
 import { useSignUp, useSession } from "@clerk/nextjs";
-import { OAuthStrategy } from "@clerk/types";
-
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 
-import { Eye, EyeOff } from "lucide-react";
-
-const page = () => {
-  const { signUp, isLoaded, setActive } = useSignUp();
+const Page = () => {
+  const { isLoaded, signUp, setActive } = useSignUp();
   const { isSignedIn } = useSession();
 
   const [loading, setLoading] = useState(false);
-
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
   const [username, setUsername] = useState("");
   const [emailAddress, setEmailAddress] = useState("");
   const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
   const [pendingVerification, setPendingVerification] = useState(false);
   const [verificationCode, setVerificationCode] = useState("");
   const [error, setError] = useState("");
@@ -33,36 +22,36 @@ const page = () => {
 
   const router = useRouter();
 
-  async function signUpWith(provider: OAuthStrategy) {
-    setLoading(true);
-    return signUp
-      .authenticateWithRedirect({
-        strategy: provider,
-        redirectUrl: "/sign-up/sso-callback",
-        redirectUrlComplete: "/",
-      })
-      .then((res) => {
-        console.log(res);
-      })
-      .catch((err: any) => {
-        console.log(err.errors);
-        console.error(err, null, 2);
-      });
-  }
+  type AuthErrorType = {
+    code: string;
+    message: string;
+    longMessage?: string;
+    meta?: Record<string, unknown>;
+  };
 
-  async function submit(e: React.FormEvent) {
+  type FormDataType = {
+    username: string;
+    email: string;
+    password: string;
+    firstName?: string;
+    lastName?: string;
+  };
+
+  const handleSignUp = async (e: React.FormEvent) => {
     setLoading(true);
     e.preventDefault();
     if (!isLoaded) return;
 
     try {
-      await signUp.create({
+      const formData: FormDataType = {
+        username,
+        email: emailAddress,
+        password,
         firstName,
         lastName,
-        username,
-        emailAddress,
-        password,
-      });
+      };
+
+      await signUp.create(formData);
 
       await signUp.prepareEmailAddressVerification({
         strategy: "email_code",
@@ -70,13 +59,14 @@ const page = () => {
 
       setPendingVerification(true);
       setLoading(false);
-    } catch (error: any) {
-      setError(error.errors[0].message);
+    } catch (error) {
+      const clerkError = error as AuthErrorType;
+      setError(clerkError.message);
       setLoading(false);
     }
-  }
+  };
 
-  async function onVerify(e: React.FormEvent) {
+  const handleVerification = async (e: React.FormEvent) => {
     setLoading(true);
     e.preventDefault();
     if (!isLoaded) return;
@@ -96,11 +86,11 @@ const page = () => {
       }
       setLoading(false);
     } catch (error) {
+      const clerkError = error as AuthErrorType;
+      setError(clerkError.message);
       setLoading(false);
-      console.log(JSON.stringify(error, null, 2));
-      setError(error.errors[0].message);
     }
-  }
+  };
 
   useEffect(() => {
     if (isLoaded && isSignedIn) {
@@ -109,103 +99,103 @@ const page = () => {
   }, [isLoaded, isSignedIn, router]);
 
   if (!isLoaded) {
-    return <LoadingSpinner />;
+    return <div>Loading...</div>;
   }
 
   return (
-    <>
-      {loading && <LoadingSpinner />}
-      <main className="min-h-screen p-4 sm:p-8">
-        <nav className="mb-4 sm:mb-8">
-          <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
-            <span>←</span> Back to Home
-          </a>
-        </nav>
-        <div className="flex items-center justify-center h-full">
-          <Card className="w-[350px]">
-            <CardHeader>
-              <CardTitle>SignUp</CardTitle>
-              <CardDescription>Collaborate, Create and Explore Stories Together</CardDescription>
-            </CardHeader>
-            <CardContent>
-              {!pendingVerification ? (
-                <form onSubmit={submit}>
-                  <div className="grid w-full items-center gap-4 mb-4">
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="firstName">First Name</Label>
-                      <Input id="firstName" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} />
-                    </div>
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="lastName">Last Name</Label>
-                      <Input id="lastName" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} />
-                    </div>
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="name">Username</Label>
-                      <Input id="name" placeholder="taleplotter" value={username} onChange={(e) => setUsername(e.target.value)} />
-                    </div>
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="email">Email</Label>
-                      <Input type="email" id="email" placeholder="example@taleplotter.app" value={emailAddress} onChange={(e) => setEmailAddress(e.target.value)} />
-                    </div>
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="password">Password</Label>
-
-                      {showPassword ? (
-                        <div className="relative">
-                          <Input type="text" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
-                          <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
-                            <EyeOff className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      ) : (
-                        <div className="relative">
-                          <Input type="password" id="password" placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} />
-                          <Button type="button" variant="ghost" size="icon" className="absolute right-0 top-1/2 -translate-y-1/2" onClick={() => setShowPassword(!showPassword)}>
-                            <Eye className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      )}
-                    </div>
+    <div className="min-h-screen bg-accent/20">
+      {loading && <div>Loading...</div>}
+      <nav className="mb-4 sm:mb-8">
+        <Link href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
+          <span>←</span> Back to Home
+        </Link>
+      </nav>
+      <div className="flex items-center justify-center h-full">
+        <div className="w-[350px] bg-white p-4 rounded shadow">
+          <h1 className="text-lg font-bold">SignUp</h1>
+          <p className="text-sm text-gray-600">Collaborate, Create and Explore Stories Together</p>
+          {!pendingVerification ? (
+            <form onSubmit={handleSignUp}>
+              <div className="grid gap-4 mb-4">
+                <div>
+                  <label htmlFor="firstName" className="block text-sm font-medium text-gray-700">
+                    First Name
+                  </label>
+                  <input id="firstName" type="text" placeholder="John" value={firstName} onChange={(e) => setFirstName(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="lastName" className="block text-sm font-medium text-gray-700">
+                    Last Name
+                  </label>
+                  <input id="lastName" type="text" placeholder="Doe" value={lastName} onChange={(e) => setLastName(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="username" className="block text-sm font-medium text-gray-700">
+                    Username
+                  </label>
+                  <input id="username" type="text" placeholder="taleplotter" value={username} onChange={(e) => setUsername(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                    Email
+                  </label>
+                  <input id="email" type="email" placeholder="example@taleplotter.app" value={emailAddress} onChange={(e) => setEmailAddress(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                </div>
+                <div>
+                  <label htmlFor="password" className="block text-sm font-medium text-gray-700">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input id="password" type={showPassword ? "text" : "password"} placeholder="taleplotterIsBest@123" value={password} onChange={(e) => setPassword(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                    <button type="button" className="absolute right-2 top-2 text-gray-500" onClick={() => setShowPassword(!showPassword)}>
+                      {showPassword ? "Hide" : "Show"}
+                    </button>
                   </div>
-                  {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
-                  <div className="flex justify-between items-center">
-                    <Button>SignUp</Button>
-                    <Link href="/forgot-password">
-                      <Button variant="link">Forgot Password?</Button>
-                    </Link>
-                  </div>
-                </form>
-              ) : (
-                <form onSubmit={onVerify}>
-                  <div className="grid w-full items-center gap-4 mb-4">
-                    <div className="flex flex-col space-y-1.5">
-                      <Label htmlFor="code">Verification Code</Label>
-                      <Input id="code" placeholder="Verification Code..." value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} />
-                    </div>
-                  </div>
-                  <Button>Verify</Button>
-                  {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
-                </form>
-              )}
-            </CardContent>
-            <CardFooter className="flex flex-col items-center">
-              <div id="clerk-captcha" />
-              <span className="text-sm">Or Sign Up with</span>
-              <div className="flex mt-4 space-x-4">
-                <Button variant="outline" onClick={() => signUpWith("oauth_google")}>
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} /> Google
-                </Button>
-                <Button variant="outline" onClick={() => signUpWith("oauth_discord")}>
-                  <img src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="google_icon" width={20} height={20} className="rounded-full" />
-                  Discord
-                </Button>
+                </div>
               </div>
-            </CardFooter>
-          </Card>
+              {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
+              <div className="flex justify-between items-center">
+                <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">
+                  SignUp
+                </button>
+                <Link href="/forgot-password" className="text-blue-500">
+                  Forgot Password?
+                </Link>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleVerification}>
+              <div className="grid gap-4 mb-4">
+                <div>
+                  <label htmlFor="code" className="block text-sm font-medium text-gray-700">
+                    Verification Code
+                  </label>
+                  <input id="code" type="text" placeholder="Verification Code..." value={verificationCode} onChange={(e) => setVerificationCode(e.target.value)} className="mt-1 block w-full rounded border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-indigo-500 sm:text-sm" />
+                </div>
+              </div>
+              <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded">
+                Verify
+              </button>
+              {error && <p className="text-red-500 text-sm mt-2">{error}</p>}
+            </form>
+          )}
+          <div className="mt-4 text-center">
+            <span className="text-sm">Or Sign Up with</span>
+            <div className="flex mt-4 space-x-4 justify-center">
+              <button className="flex items-center space-x-2 border px-4 py-2 rounded" onClick={() => signUp.authenticateWithRedirect({ strategy: "oauth_google", redirectUrl: "/sign-up/sso-callback", redirectUrlComplete: "/" })}>
+                <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} />
+                <span>Google</span>
+              </button>
+              <button className="flex items-center space-x-2 border px-4 py-2 rounded" onClick={() => signUp.authenticateWithRedirect({ strategy: "oauth_discord", redirectUrl: "/sign-up/sso-callback", redirectUrlComplete: "/" })}>
+                <Image src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="discord_icon" width={20} height={20} className="rounded-full" />
+                <span>Discord</span>
+              </button>
+            </div>
+          </div>
         </div>
-      </main>
-    </>
+      </div>
+    </div>
   );
 };
 
-export default page;
+export default Page;

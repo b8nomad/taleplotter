@@ -1,7 +1,6 @@
 "use server";
-import { NextRequest, NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 
-import { Model } from "mongoose";
 import Branch from "@/lib/models/branch";
 import Story from "@/lib/models/story";
 
@@ -9,7 +8,7 @@ import { clerkClient } from "@clerk/nextjs/server";
 
 import { connectDB } from "@/lib/mongoose";
 
-export async function GET(req: NextRequest) {
+export async function GET() {
   const clerk = await clerkClient();
 
   try {
@@ -27,6 +26,7 @@ export async function GET(req: NextRequest) {
       },
     });
   } catch (error) {
+    console.error("Error fetching stats:", error);
     return NextResponse.json(
       {
         success: false,

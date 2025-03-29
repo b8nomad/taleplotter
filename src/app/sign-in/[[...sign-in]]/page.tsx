@@ -11,11 +11,12 @@ import { useSignIn, useSession } from "@clerk/nextjs";
 import { OAuthStrategy } from "@clerk/types";
 
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import Link from "next/link";
 
 import { Eye, EyeOff } from "lucide-react";
 
-const page = () => {
+const Page = () => {
   const { signIn, isLoaded, setActive } = useSignIn();
   const { isSignedIn } = useSession();
 
@@ -28,6 +29,13 @@ const page = () => {
 
   const router = useRouter();
 
+  type AuthErrorType = {
+    code: string;
+    message: string;
+    longMessage?: string;
+    meta?: Record<string, unknown>;
+  };
+
   async function signInWith(provider: OAuthStrategy) {
     return signIn
       .authenticateWithRedirect({
@@ -38,7 +46,7 @@ const page = () => {
       .then((res) => {
         console.log(res);
       })
-      .catch((err: any) => {
+      .catch((err) => {
         console.log(err.errors);
         console.error(err, null, 2);
       });
@@ -66,7 +74,8 @@ const page = () => {
 
       setLoading(false);
     } catch (error) {
-      setError(error.errors[0].message);
+      const clerkError = error as AuthErrorType;
+      setError(clerkError.message);
       setLoading(false);
     }
   }
@@ -86,11 +95,11 @@ const page = () => {
   return (
     <>
       {loading && <LoadingSpinner />}
-      <main className="min-h-screen p-4 sm:p-8">
+      <main className="min-h-screen p-4 sm:p-8 bg-accent/20">
         <nav className="mb-4 sm:mb-8">
-          <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
+          <Link href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
             <span>←</span> Back to Home
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center justify-center h-full">
           <Card className="w-[350px]">
@@ -138,10 +147,10 @@ const page = () => {
               <span className="text-sm">Or Sign In with</span>
               <div className="flex mt-4 space-x-4">
                 <Button variant="outline" onClick={() => signInWith("oauth_google")}>
-                  <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} /> Google
+                  <Image src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Google_%22G%22_logo.svg/768px-Google_%22G%22_logo.svg.png" alt="google_icon" width={20} height={20} /> Google
                 </Button>
                 <Button variant="outline" onClick={() => signInWith("oauth_discord")}>
-                  <img src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="google_icon" width={20} height={20} className="rounded-full" />
+                  <Image src="https://static.vecteezy.com/system/resources/previews/006/892/625/non_2x/discord-logo-icon-editorial-free-vector.jpg" alt="google_icon" width={20} height={20} className="rounded-full" />
                   Discord
                 </Button>
               </div>
@@ -153,4 +162,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

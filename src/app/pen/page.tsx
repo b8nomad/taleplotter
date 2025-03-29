@@ -1,33 +1,38 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import axios from "axios";
 
 import { useUser } from "@clerk/nextjs";
 
 import { Select, SelectItem, SelectTrigger, SelectContent, SelectValue } from "@/components/ui/select";
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from "@/components/ui/card";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
-
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
-const page = () => {
+const Page = () => {
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState("");
   const [genre, setGenre] = useState("");
   const [description, setDescription] = useState("");
+  const [descriptionWordCount, setDescriptionWordCount] = useState(0);
   const [content, setContent] = useState("");
-  const [wordCount, setWordCount] = useState(0);
+  const [contentWordCount, setContentWordCount] = useState(0);
 
   const { isLoaded, user } = useUser();
 
   const router = useRouter();
 
-  const updateWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setWordCount(e.target.value.split(" ").length);
+  const updateDescriptionWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setDescriptionWordCount(e.target.value.split(/\s+/).filter(Boolean).length);
+  };
+
+  const updateContentWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setContentWordCount(e.target.value.split(/\s+/).filter(Boolean).length);
   };
 
   function submitHandler(e: React.FormEvent) {
@@ -53,8 +58,9 @@ const page = () => {
         setGenre("");
         setDescription("");
         setContent("");
-        setWordCount(0);
-      
+        setDescriptionWordCount(0);
+        setContentWordCount(0);
+
         // redirect
         router.push("/explore/" + res.data.data.story._id);
         return alert("Story Created");
@@ -75,9 +81,9 @@ const page = () => {
       {loading && <LoadingSpinner />}
       <main className="min-h-screen p-4 sm:p-8">
         <nav className="mb-4 sm:mb-8">
-          <a href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
+          <Link href="/" className="hover:text-primary/80 flex items-center gap-2 text-sm sm:text-base">
             <span>←</span> Back to Home
-          </a>
+          </Link>
         </nav>
         <div className="flex items-center justify-center h-full">
           <Card className="w-full sm:w-[80%] md:w-[60%] lg:w-[50%]">
@@ -125,7 +131,7 @@ const page = () => {
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
                     <Label htmlFor="description">Story Description</Label>
                     <div className="text-sm text-muted-foreground flex gap-2">
-                      <span>{wordCount} words</span>
+                      <span>{descriptionWordCount} words</span>
                       <span>·</span>
                       <span>Max 100 words</span>
                     </div>
@@ -134,8 +140,8 @@ const page = () => {
                     className="min-h-[100px]"
                     value={description}
                     onChange={(e) => {
-                      if (e.target.value.split(" ").length >= 100) return;
-                      updateWordCount(e);
+                      if (e.target.value.split(/\s+/).filter(Boolean).length > 100) return;
+                      updateDescriptionWordCount(e);
                       setDescription(e.target.value);
                     }}
                     placeholder="Write a brief description of your story..."
@@ -145,7 +151,7 @@ const page = () => {
                   <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2">
                     <Label htmlFor="content">Root Branch</Label>
                     <div className="text-sm text-muted-foreground flex gap-2">
-                      <span>{wordCount} words</span>
+                      <span>{contentWordCount} words</span>
                       <span>·</span>
                       <span>Max 150 words</span>
                     </div>
@@ -154,8 +160,8 @@ const page = () => {
                     className="min-h-[100px]"
                     value={content}
                     onChange={(e) => {
-                      if (e.target.value.split(" ").length >= 150) return;
-                      updateWordCount(e);
+                      if (e.target.value.split(/\s+/).filter(Boolean).length > 150) return;
+                      updateContentWordCount(e);
                       setContent(e.target.value);
                     }}
                     placeholder="Write the first chapter of your story..."
@@ -172,4 +178,4 @@ const page = () => {
   );
 };
 
-export default page;
+export default Page;

@@ -1,4 +1,4 @@
-import mongoose, { Mongoose } from "mongoose";
+import mongoose, { Connection, ConnectOptions } from "mongoose";
 
 const URI: string = process.env.MONGODB_URI;
 
@@ -6,29 +6,36 @@ if (!URI) {
   throw new Error("MONGODB_URI is not defined");
 }
 
-interface MongooseConn {
-  conn: Mongoose | null;
-  promise: Promise<Mongoose> | null;
+interface MongooseConnection {
+  conn: Connection | null;
+  promise: Promise<Connection> | null;
 }
 
-let cache: MongooseConn = (global as any).mongoose;
+const global = globalThis as unknown as {
+  mongoose: MongooseConnection;
+};
 
-if (!cache) {
-  cache = (global as any).mongoose = { conn: null, promise: null };
+let cached = global.mongoose;
+
+if (!cached) {
+  cached = global.mongoose = { conn: null, promise: null };
 }
 
-export async function connectDB(): Promise<Mongoose> {
-  if (cache.conn) return cache.conn;
-
-  if (!cache.promise) {
-    cache.promise = mongoose.connect(URI);
+export async function connectDB(): Promise<Connection> {
+  if (cached.conn) {
+    return cached.conn;
   }
 
-  try {
-    cache.conn = await cache.promise;
-    return cache.conn;
-  } catch (error) {
-    cache.promise = null;
-    throw error;
+  if (!cached.promise) {
+    const opts: ConnectOptions = {
+      bufferCommands: false,
+    };
+
+    cached.promise = mongoose.connect(URI, opts).then((mongoose) => {
+      return mongoose.connection;
+    });
   }
+
+  cached.conn = await cached.promise;
+  return cached.conn;
 }

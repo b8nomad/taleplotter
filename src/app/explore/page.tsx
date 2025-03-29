@@ -1,14 +1,15 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { BookText, GitBranch, Heart } from "lucide-react";
+import { GitBranch, Heart } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchInput from "@/components/SearchInput";
-import { StoryCardSkeleton } from "@/components/StoryCardSkeleton";
+import StoryCardSkeleton from "@/components/StoryCardSkeleton";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useUser } from "@clerk/nextjs";
 import axios from "axios";
 import { useDebounce } from "use-debounce";
+import Image from "next/image";
 
 interface Story {
   _id: string;
@@ -80,12 +81,6 @@ const Page = () => {
     setStories([]);
   }, [debouncedSearch, selectedCategory]);
 
-  const loadMore = () => {
-    if (!loading && hasMore) {
-      setPage((prev) => prev + 1);
-    }
-  };
-
   const voteCheck = (votes: string[]) => {
     if (!userId) return false;
     return votes.includes(userId);
@@ -138,7 +133,7 @@ const Page = () => {
             <div key={index} ref={index === stories.length - 1 ? lastStoryElementRef : undefined} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col">
               <div className="flex h-32">
                 <div className="w-1/3 bg-muted">
-                  <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} className="h-full w-full object-cover" />
+                  <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title || "Story image"} width={300} height={200} className="rounded-lg border border-dashed w-full h-auto object-cover" />
                 </div>
                 <div className="w-2/3 p-3 flex flex-col justify-center">
                   <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
@@ -174,6 +169,9 @@ const Page = () => {
         {loading && Array.from({ length: 3 }).map((_, i) => <StoryCardSkeleton key={i} />)}
       </div>
       <div className="w-full mt-8 pt-4 text-center text-muted-foreground">-- end --</div>
+      <div className="w-full mt-4 text-center">
+        <Link href="/">Back to Home</Link>
+      </div>
     </div>
   );
 };

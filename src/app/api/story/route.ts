@@ -3,7 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { Model } from "mongoose";
 import Story, { IStory } from "@/lib/models/story";
-import Branch, { IBranch } from "@/lib/models/branch";
+import Branch from "@/lib/models/branch";
 
 import imageGen from "@/lib/imageGen";
 
@@ -61,9 +61,18 @@ export async function POST(req: NextRequest) {
   }
 }
 
+interface QueryConditions {
+  $or?: Array<{
+    [key: string]: {
+      $regex: string;
+      $options: string;
+    };
+  }>;
+  genre?: string;
+}
+
 export async function GET(req: NextRequest) {
   const story = Story as Model<IStory>;
-  const branch = Branch as Model<IBranch>;
 
   const searchQuery = req.nextUrl.searchParams.get("search") || "";
   const category = req.nextUrl.searchParams.get("category") || "";
@@ -75,8 +84,7 @@ export async function GET(req: NextRequest) {
     await connectDB();
     const clerk = await clerkClient();
 
-    // Build query conditions
-    const queryConditions: any = {};
+    const queryConditions: QueryConditions = {};
 
     if (searchQuery) {
       queryConditions.$or = [{ title: { $regex: searchQuery, $options: "i" } }, { description: { $regex: searchQuery, $options: "i" } }];

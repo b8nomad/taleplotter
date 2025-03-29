@@ -1,6 +1,4 @@
-import { cn } from "@/lib/utils";
-
-export function StoryCardSkeleton() {
+export default function StoryCardSkeleton() {
   return (
     <div className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full h-full">
       <div className="flex h-32">

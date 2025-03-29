@@ -2,14 +2,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Model } from "mongoose";
 import Branch, { IBranch } from "@/lib/models/branch";
-import Story, { IStory } from "@/lib/models/story";
 import { connectDB } from "@/lib/mongoose";
 import { clerkClient } from "@clerk/nextjs/server";
 
 import imageGen from "@/lib/imageGen";
 
 export async function POST(req: NextRequest) {
-  const story = Story as Model<IStory>;
   const branch = Branch as Model<IBranch>;
   const clerk = await clerkClient();
 

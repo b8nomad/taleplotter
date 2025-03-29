@@ -1,13 +1,14 @@
 "use client";
-import React, { useState, useEffect, ReactEventHandler } from "react";
+import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-import { Share2, Heart, BookText, Users, Eye, Download, ChevronRight, PenTool, GitBranch } from "lucide-react";
+import { Share2, Heart, Users, Eye, Download, ChevronRight, PenTool, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useUser } from "@clerk/clerk-react";
 import BranchCard from "@/components/BranchCard";
+import Image from "next/image";
 
 interface Story {
   _id: string;
@@ -264,7 +265,7 @@ export default function StoryPage() {
                 }}
               />
               <div className="flex flex-col sm:flex-row items-start gap-4 w-full sm:w-auto">
-                <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} height={100} width={100} className="w-full sm:w-auto h-auto sm:h-[100px] object-cover rounded-lg border-2 border-secondary shadow-lg" />
+                <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} width={100} height={100} className="w-full sm:w-auto h-auto sm:h-[100px] object-cover rounded-lg border-2 border-secondary shadow-lg" />
                 <div>
                   <h1 className="text-2xl sm:text-3xl font-bold mb-2">{story.title}</h1>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm text-primary">
@@ -384,7 +385,7 @@ export default function StoryPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {selectedBranches && selectedBranches.map((branch, index) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} isSelected={true} branch={branch} userId={userId} onVote={handleVote} convertTime={convertTime} />)}
+                {selectedBranches && selectedBranches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} isSelected={true} branch={branch} userId={userId} onVote={handleVote} convertTime={convertTime} />)}
 
                 {loadingBranches ? (
                   Array.from({ length: 2 }).map((_, i) => <BranchCard key={i} isLoading={true} />)

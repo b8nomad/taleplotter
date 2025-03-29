@@ -4,12 +4,13 @@ import axios from "axios";
 import Link from "next/link";
 import useEmblaCarousel from "embla-carousel-react";
 import Autoplay from "embla-carousel-autoplay";
+import Image from "next/image";
 
 import { useUser } from "@clerk/nextjs";
 
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
-import { StoryCardSkeleton } from "@/components/StoryCardSkeleton";
+import StoryCardSkeleton from "@/components/StoryCardSkeleton";
 import { TrendingBranchSkeleton } from "@/components/TrendingBranchSkeleton";
 
 import { BookText, GitBranch, Users, Heart, ChevronLeft, ChevronRight } from "lucide-react";
@@ -237,7 +238,7 @@ export default function Home() {
                         <div className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col w-full h-full">
                           <div className="flex h-32">
                             <div className="w-1/3 bg-muted">
-                              <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
+                              <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} width={200} height={200} className="h-full w-full object-cover" />
                             </div>
                             <div className="w-2/3 p-3 flex flex-col justify-center">
                               <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
@@ -377,6 +378,10 @@ export default function Home() {
               </div>
             </div>
           </div>
+        </div>
+
+        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto mt-16 p-6 rounded-lg shadow-lg bg-card relative overflow-hidden">
+          <Image src="/images/feature-image.jpg" alt="Feature" width={500} height={300} className="rounded-lg shadow-lg" />
         </div>
       </div>
     </>
