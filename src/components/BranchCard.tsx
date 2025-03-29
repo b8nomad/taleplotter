@@ -12,6 +12,7 @@ interface BranchCardProps {
 }
 
 export default function BranchCard({ isLoading = false, isSelected = false, branch, userId, onVote, onSelect, convertTime }: BranchCardProps) {
+  // Skeleton loading state when no branch data is available
   if (!branch) {
     return (
       <div className={`${isSelected ? "" : "ml-10 sm:ml-16"} relative animate-pulse`}>
@@ -32,7 +33,10 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
       </div>
     );
   }
- 
+
+  const voteCount = branch.votes && Array.isArray(branch.votes) ? branch.votes.length : 0;
+  const hasUserVoted = userId && branch.votes && branch.votes.includes(userId);
+
   return (
     <div className={`${isSelected ? "" : "ml-10 sm:ml-16"} relative`}>
       {!isSelected && (
@@ -51,35 +55,49 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
             </div>
           </div>
         </div>
-        {userId &&
-          onVote &&
-          (isLoading ? ( 
-            <Button variant="outline" size="icon" className="z-0 animate-pulse" disabled>
-              <div className="h-4 w-4 bg-muted rounded-full"></div>
-            </Button>
-          ) : branch.votes.includes(userId) ? (
-            <Button
-              variant="default"
-              size="icon"
-              className="z-0"
-              onClick={(e) => {
-                e.stopPropagation();
-                onVote(branch._id, "branch");
-              }}>
-              <Heart className="h-4 w-4" />
-            </Button>
-          ) : (
-            <Button
-              variant="outline"
-              size="icon"
-              className="z-0"
-              onClick={(e) => {
-                e.stopPropagation();
-                onVote(branch._id, "branch");
-              }}>
-              <Heart className="h-4 w-4" />
-            </Button>
-          ))}
+
+        {userId && onVote && (
+          <div className="flex flex-col">
+            {isLoading ? (
+              <Button variant="outline" size="icon" className="z-0 relative animate-pulse" disabled>
+                <div className="h-4 w-4 bg-muted rounded-full"></div>
+                <div className="absolute -top-2 -right-2">
+                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">
+                    <div className="h-4 w-4 bg-muted rounded-full"></div>
+                  </span>
+                </div>
+              </Button>
+            ) : hasUserVoted ? (
+              <Button
+                variant="default"
+                size="icon"
+                className="z-0 relative"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onVote(branch._id, "branch");
+                }}>
+                <Heart className="h-4 w-4" />
+                <div className="absolute -top-2 -right-2">
+                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
+                </div>
+              </Button>
+            ) : (
+              <Button
+                variant="outline"
+                size="icon"
+                className="z-0 relative"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onVote(branch._id, "branch");
+                }}>
+                <Heart className="h-4 w-4" />
+                <div className="absolute -top-2 -right-2">
+                  <span className="flex h-5 w-5 items-center justify-center bg-accent border border-primary text-primary text-xs font-bold rounded-full">{voteCount}</span>
+                </div>
+              </Button>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -124,7 +124,7 @@ export default function StoryPage() {
       setSelectedBranches(selectedBranches.slice(0, branchIndex + 1));
       return;
     }
- 
+
     setLoadingBranches(true);
     setActiveBranch(branch);
     setSelectedBranches([...selectedBranches, branch]);
@@ -148,7 +148,7 @@ export default function StoryPage() {
     if (type === "story") {
       setLoading(true);
     } else if (type === "branch") {
-      setVotingBranchId(contentId); 
+      setVotingBranchId(contentId);
     }
 
     try {
@@ -179,7 +179,7 @@ export default function StoryPage() {
       if (type === "story") {
         setLoading(false);
       } else if (type === "branch") {
-        setVotingBranchId(null); 
+        setVotingBranchId(null);
       }
     }
   }
@@ -219,6 +219,33 @@ export default function StoryPage() {
     } catch (err) {
       console.error("Error writing branch:", err);
       alert("Failed to create branch. Please try again.");
+    } finally {
+      setLoadingBranches(false);
+    }
+  }
+
+  // Add this function to handle going back to previous branch
+  async function handleGoBack() {
+    if (selectedBranches.length <= 1) {
+      return; // Can't go back if we're at the root
+    }
+
+    // Remove the current branch from the selected branches
+    const newSelectedBranches = [...selectedBranches];
+    newSelectedBranches.pop();
+
+    // Set the previous branch as active
+    const previousBranch = newSelectedBranches[newSelectedBranches.length - 1];
+    setActiveBranch(previousBranch);
+    setSelectedBranches(newSelectedBranches);
+
+    // Load branches for the previous branch
+    setLoadingBranches(true);
+    try {
+      const res = await axios.get(`/api/branch?id=${previousBranch._id}`);
+      setBranches(res.data.data);
+    } catch (error) {
+      console.error("Error fetching previous branches:", error);
     } finally {
       setLoadingBranches(false);
     }
@@ -321,8 +348,14 @@ export default function StoryPage() {
 
           <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-8  border">
             <div className="flex flex-col sm:flex-row justify-between items-center mb-6">
-              <h2 className="text-2xl font-bold mb-4 sm:mb-0">Story Board</h2>
-              <div className="flex w-full sm:w-fit justify-between sm:items-center gap-4">
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" onClick={handleGoBack} disabled={selectedBranches.length <= 1} className="mr-2">
+                  <ChevronRight className="h-4 w-4 mr-2 rotate-180" />
+                  Back
+                </Button>
+                <h2 className="text-2xl font-bold">Story Board</h2>
+              </div>
+              <div className="flex w-full sm:w-fit justify-between sm:items-center gap-4 mt-4 sm:mt-0">
                 <div className="flex items-center gap-2">
                   <span className="text-sm">Tree View</span>
                   <Switch checked={isTreeView} onCheckedChange={setIsTreeView} />
