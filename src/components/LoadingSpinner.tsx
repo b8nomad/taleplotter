@@ -19,7 +19,7 @@ const LoadingSpinner = ({ fullScreen = true, size = 'md', color = '', message = 
   
     if (fullScreen) {
       return (
-        <div className='fixed inset-0 flex flex-col items-center justify-center bg-black/50 z-50'>
+        <div className='fixed inset-0 flex flex-col items-center justify-center bg-primary/10 z-50'>
           <div className={`relative ${spinnerSize}`}>
             <div
               className={`absolute top-0 left-0 w-full h-full border-4 ${spinnerColor} rounded-full opacity-25 animate-ping`}

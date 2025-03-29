@@ -6,15 +6,16 @@ import Story, { IStory } from "@/lib/models/story";
 import { connectDB } from "@/lib/mongoose";
 import { clerkClient } from "@clerk/nextjs/server";
 
+import imageGen from "@/lib/imageGen";
+
 export async function POST(req: NextRequest) {
   const story = Story as Model<IStory>;
   const branch = Branch as Model<IBranch>;
+  const clerk = await clerkClient();
 
   try {
     await connectDB();
     const body = await req.json();
-
-    // check if parentId exists and has less than 5 children
 
     const parentBranch = await branch.findById(body.parentId).populate("branches").exec();
 
@@ -28,16 +29,25 @@ export async function POST(req: NextRequest) {
 
     const branchId = `branch_${Math.random().toString(36).substring(2, 11)}`;
 
+    const author = await clerk.users.getUser(body.userId);
+
+    console.log(body)
+
+    const storyPrompt = `imagine the next branch of a ${body.genre} story, ${body.title}, by ${author.fullName}: ${body.content}`;
+
+    const storyImageUrl = await imageGen({ prompt: storyPrompt, imageType: "branch" });
+
     const newBranch = new Branch({
       _id: branchId,
       storyId: body.storyId,
       author: body.userId,
       content: body.content,
-      image: "/images/storyPlaceholder.jpg",
+      image: storyImageUrl,
+      createdAt: new Date(),
     });
 
     await newBranch.save();
-    
+
     // add branch to parent branch
     parentBranch.branches.push(newBranch._id);
     await parentBranch.save();

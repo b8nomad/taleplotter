@@ -45,10 +45,15 @@ export default function StoryPage() {
   const [activeBranch, setActiveBranch] = useState<Branch>();
   const [branches, setBranches] = useState<Branch[]>([]);
   const [writeInput, setWriteInput] = useState("");
+  const [wordCount, setWordCount] = useState(0);
 
   const { isLoaded, user } = useUser();
 
   const userId = user ? user.id : null;
+
+  const updateWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setWordCount(e.target.value.split(" ").length);
+  };
 
   function convertTime(timestamp: string): string {
     const now = new Date();
@@ -112,75 +117,98 @@ export default function StoryPage() {
   }, [id]);
 
   async function handleBranchSelect(branch: Branch) {
+    const branchIndex = selectedBranches.findIndex((b) => b._id === branch._id);
+    if (branchIndex !== -1) {
+      setSelectedBranches(selectedBranches.slice(0, branchIndex + 1));
+      return;
+    }
     setLoading(true);
     setActiveBranch(branch);
-
-    const branchIndex = selectedBranches.findIndex((b) => b._id === branch._id);
-    if (branchIndex === -1) {
-      setSelectedBranches([...selectedBranches, branch]);
-    } else {
-      setSelectedBranches(selectedBranches.slice(0, branchIndex + 1));
-    }
+    setSelectedBranches([...selectedBranches, branch]);
 
     try {
       const res = await axios.get(`/api/branch?id=${branch._id}`);
       setBranches(res.data.data);
-      setLoading(false);
     } catch (error) {
       console.error("Error fetching branches:", error);
+    } finally {
       setLoading(false);
     }
   }
 
-  async function handleVote(storyId: string) {
+  async function handleVote(contentId: string, type: string) {
+    if (!userId) {
+      alert("Please sign in to vote!");
+      return;
+    }
+  
     setLoading(true);
+  
     try {
-      await axios.put("/api/story/vote", {
-        storyId,
-        userId,
-      });
-      const res = await axios.get(`/api/story/${id}`);
-      if (res.data && res.data.data) {
-        setStory(res.data.data);
+      if (type === "story") {
+        await axios.put("/api/story/vote", {
+          contentId,
+          userId,
+        });
+        const res = await axios.get(`/api/story/${id}`);
+        if (res.data && res.data.data) {
+          setStory(res.data.data);
+        }
+      } else if (type === "branch") {
+        await axios.post("/api/branch/vote", {
+          branchId: contentId,
+          userId,
+        });
+  
+        const res = await axios.get(`/api/branch?id=${activeBranch?._id}`);
+        if (res.data && res.data.data) {
+          setBranches(res.data.data);
+        }
       }
-    } catch (err) {
-      console.error(err);
+    } catch (error) {
+      console.error("Error voting:", error);
+      alert("Failed to vote. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   async function handleWriteBranch(parentId: string) {
+    if (!writeInput.trim()) {
+      alert("Please write something first!");
+      return;
+    }
+
     setLoading(true);
     try {
       await axios.post("/api/branch", {
         storyId: id,
+        genre: story?.genre,
+        title: story?.title,
         parentId,
         userId,
         content: writeInput,
       });
 
-      const res = await axios.get(`/api/story/${id}`);
-      if (res.data && res.data.data) {
-        setStory(res.data.data);
-        if (res.data.data.rootBranch) {
-          const activeUpdate = (branch: Branch) => {
-            setActiveBranch(branch);
-          };
-          const selectedUpdate = (branch: Branch) => {
-            setSelectedBranches([branch]);
-          };
-          activeUpdate(res.data.data.rootBranch);
-          selectedUpdate(res.data.data.rootBranch);
-          axios.get(`/api/branch?id=${res.data.data.rootBranch._id}`).then((res) => {
-            setBranches(res.data.data);
-          });
-        }
-      }
       setWriteInput("");
-      setLoading(false);
+
+      const branchResponse = await axios.get(`/api/branch?id=${parentId}`);
+      if (branchResponse.data && branchResponse.data.data) {
+        setBranches(branchResponse.data.data);
+      }
+
+      const storyResponse = await axios.get(`/api/story/${id}`);
+      if (storyResponse.data && storyResponse.data.data) {
+        const updatedStory = storyResponse.data.data;
+        setStory({
+          ...updatedStory,
+          rootBranch: updatedStory.rootBranch,
+        });
+      }
     } catch (err) {
-      console.error(err);
+      console.error("Error writing branch:", err);
+      alert("Failed to create branch. Please try again.");
+    } finally {
       setLoading(false);
     }
   }
@@ -189,7 +217,6 @@ export default function StoryPage() {
 
   return (
     <>
-      {loading && <LoadingSpinner />}
       {story && (
         <div className="flex flex-col items-center justify-center sm:p-8">
           <div className="w-full sm:w-[80%] lg:w-[70%] mb-8 bg-card rounded-lg shadow-lg p-4 sm:p-8 relative overflow-hidden border">
@@ -204,13 +231,12 @@ export default function StoryPage() {
                 }}
               />
               <div className="flex flex-col sm:flex-row items-start gap-4 w-full sm:w-auto">
-                <img src={story.image} alt={story.title} height={100} width={100} className="w-full sm:w-auto h-auto sm:h-[100px] object-cover rounded-lg border-2 border-secondary shadow-lg" />
+                <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} height={100} width={100} className="w-full sm:w-auto h-auto sm:h-[100px] object-cover rounded-lg border-2 border-secondary shadow-lg" />
                 <div>
                   <h1 className="text-2xl sm:text-3xl font-bold mb-2">{story.title}</h1>
                   <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-sm text-primary">
                     <span className="bg-primary text-secondary px-2 py-1 rounded">{story.genre}</span>
-                    <span>by {story.author}</span> •
-                    <span>{convertTime(story.createdAt)}</span>
+                    <span>by {story.author}</span> •<span>{convertTime(story.createdAt)}</span>
                   </div>
                 </div>
               </div>
@@ -218,18 +244,33 @@ export default function StoryPage() {
                 <Button variant="outline" size="icon" className="z-0" onClick={copyToClipboard}>
                   <Share2 className="h-4 w-4" />
                 </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="z-0"
-                  onClick={() => {
-                    if (userId) {
-                      handleVote(story._id);
-                    }
-                    return alert("Please sign in to vote!");
-                  }}>
-                  <Heart className="h-4 w-4" />
-                </Button>
+                {story.votes.includes(userId) ? (
+                  <Button
+                    variant="default"
+                    size="icon"
+                    className="z-0"
+                    onClick={() => {
+                      if (userId) {
+                        return handleVote(story._id, "story");
+                      }
+                      return alert("Please sign in to vote!");
+                    }}>
+                    <Heart className="h-4 w-4" />
+                  </Button>
+                ) : (
+                  <Button
+                    variant="outline"
+                    size="icon"
+                    className="z-0"
+                    onClick={() => {
+                      if (userId) {
+                        return handleVote(story._id, "story");
+                      }
+                      return alert("Please sign in to vote!");
+                    }}>
+                    <Heart className="h-4 w-4" />
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -288,33 +329,47 @@ export default function StoryPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {loading ? (
-                  Array.from({ length: 3 }).map((_, i) => <BranchSkeleton key={i} />)
-                ) : (
-                  <>
-                    {selectedBranches &&
-                      selectedBranches.map((branch) => (
-                        <div key={branch._id}>
-                          <div className="flex flex-col sm:flex-row gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
-                            <img src={"/" + branch.image} alt={branch.storyId} className="rounded-lg border border-dashed w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <p className="font-medium mb-2">{branch.content}</p>
-                                <div className="text-sm text-muted-foreground">
-                                  by {branch.author} • {convertTime(branch.createdAt)}
-                                </div>
+                {selectedBranches &&
+                  selectedBranches.map((branch, index) => (
+                    <div key={branch._id}>
+                      {loading && index === selectedBranches.length - 1 ? (
+                        <BranchSkeleton isSelected={true} />
+                      ) : (
+                        <div className="flex flex-col sm:flex-row gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
+                          <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
+                          <div className="flex items-center justify-between flex-1">
+                            <div>
+                              <p className="font-medium mb-2">{branch.content}</p>
+                              <div className="text-sm text-muted-foreground">
+                                by {branch.author} • {convertTime(branch.createdAt)}
                               </div>
                             </div>
                           </div>
+                          {branch.votes.includes(userId) ? (
+                            <Button variant="default" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
+                              <Heart className="h-4 w-4" />
+                            </Button>
+                          ) : (
+                            <Button variant="outline" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
+                              <Heart className="h-4 w-4" />
+                            </Button>
+                          )}
                         </div>
-                      ))}
+                      )}
+                    </div>
+                  ))}
+
+                {loading ? (
+                  Array.from({ length: 2 }).map((_, i) => <BranchSkeleton key={i} />)
+                ) : (
+                  <>
                     {branches &&
                       branches.map((branch) => (
                         <div key={branch._id} className="ml-10 sm:ml-16 relative">
                           <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
                           <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
                           <div className="flex flex-col sm:flex-row gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
-                            <img src={"/" + branch.image} alt={branch.storyId} className="rounded-lg border w-full h-fit sm:w-20 aspect-video sm:aspect-auto" />
+                            <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
                             <div className="flex items-center justify-between">
                               <div>
                                 <p className="font-medium mb-2">{branch.content}</p>
@@ -323,6 +378,15 @@ export default function StoryPage() {
                                 </div>
                               </div>
                             </div>
+                            {branch.votes.includes(userId) ? (
+                              <Button variant="default" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
+                                <Heart className="h-4 w-4" />
+                              </Button>
+                            ) : (
+                              <Button variant="outline" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
+                                <Heart className="h-4 w-4" />
+                              </Button>
+                            )}
                           </div>
                         </div>
                       ))}
@@ -331,21 +395,31 @@ export default function StoryPage() {
                       <div className="ml-10 sm:ml-16 relative mt-4">
                         <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
                         <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
-                        {userId ? (
-                          <>
-                            <div className="flex gap-3 bg-accent/20 p-4 rounded-lg border">
-                              <textarea value={writeInput} onChange={(e) => setWriteInput(e.target.value)} placeholder="Write your branch here..." className="w-full h-24 p-2 rounded-md border outline-primary bg-background resize-none" />
+                        <div className="flex flex-col sm:flex-row gap-3 p-4 rounded-lg border bg-accent/20">
+                          <div className="flex-1">
+                            <textarea
+                              value={writeInput}
+                              onChange={(e) => {
+                                if (e.target.value.split(" ").length >= 150) return;
+                                updateWordCount(e);
+                                setWriteInput(e.target.value);
+                              }}
+                              placeholder="Write your branch here..."
+                              className="w-full h-20 sm:h-24 p-2 rounded-lg border border-primary/50 focus:border-primary focus:outline-none"
+                            />
+                            <div className="text-sm text-muted-foreground flex gap-2">
+                              <span>{wordCount} words</span>
+                              <span>·</span>
+                              <span>Max 150 words</span>
                             </div>
-                            <Button size="lg" className="mt-4" onClick={() => handleWriteBranch(activeBranch?._id)}>
-                              <PenTool className="h-4 w-4 mr-2" />
-                              Write a Branch
-                            </Button>
-                          </>
-                        ) : (
-                          <div className="flex gap-3 bg-accent/20 p-4 rounded-lg border">
-                            <textarea placeholder="Write your branch here..." value={""} onChange={() => alert("Please sign in to write!")} className="w-full h-24 p-2 rounded-md border outline-primary bg-background resize-none" />
+                            <div className="flex justify-end">
+                              <Button variant="outline" size="sm" onClick={() => handleWriteBranch(activeBranch._id)}>
+                                <PenTool className="h-4 w-4 mr-2" />
+                                Write
+                              </Button>
+                            </div>
                           </div>
-                        )}
+                        </div>
                       </div>
                     )}
                   </>

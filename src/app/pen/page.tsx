@@ -12,6 +12,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import LoadingSpinner from "@/components/LoadingSpinner";
 
+import { useRouter } from "next/navigation";
+
 const page = () => {
   const [loading, setLoading] = useState(false);
   const [title, setTitle] = useState("");
@@ -21,6 +23,8 @@ const page = () => {
   const [wordCount, setWordCount] = useState(0);
 
   const { isLoaded, user } = useUser();
+
+  const router = useRouter();
 
   const updateWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setWordCount(e.target.value.split(" ").length);
@@ -50,6 +54,9 @@ const page = () => {
         setDescription("");
         setContent("");
         setWordCount(0);
+      
+        // redirect
+        router.push("/explore/" + res.data.data.story._id);
         return alert("Story Created");
       })
       .catch((err) => {
@@ -140,14 +147,14 @@ const page = () => {
                     <div className="text-sm text-muted-foreground flex gap-2">
                       <span>{wordCount} words</span>
                       <span>·</span>
-                      <span>Max 300 words</span>
+                      <span>Max 150 words</span>
                     </div>
                   </div>
                   <Textarea
                     className="min-h-[100px]"
                     value={content}
                     onChange={(e) => {
-                      if (e.target.value.split(" ").length >= 300) return;
+                      if (e.target.value.split(" ").length >= 150) return;
                       updateWordCount(e);
                       setContent(e.target.value);
                     }}

@@ -34,6 +34,8 @@ interface Story {
   createdAt: string;
 }
 
+// ! Fix Card Like/Branch Count
+
 export default function Home() {
   const [loading, setLoading] = useState<boolean>(false);
   const [featured, setFeatured] = useState<Story[]>([]);

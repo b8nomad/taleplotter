@@ -4,8 +4,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { Model } from "mongoose";
 import Story, { IStory } from "@/lib/models/story";
 
-import { clerkClient } from "@clerk/nextjs/server";
-
 import { connectDB } from "@/lib/mongoose";
 
 export async function PUT(req: NextRequest) {
@@ -16,13 +14,6 @@ export async function PUT(req: NextRequest) {
 
   const storyId = data.storyId;
   const userId = data.userId;
-
-  // Check if storyId's votes field includes userId
-  // IF
-  // - userId is included in votes field
-  // - remove userId from votes field
-  // ELSE
-  // - add userId to votes field
 
   try {
     const reqStory = await story.findById(storyId);

@@ -5,6 +5,8 @@ import { Model } from "mongoose";
 import Story, { IStory } from "@/lib/models/story";
 import Branch, { IBranch } from "@/lib/models/branch";
 
+import imageGen from "@/lib/imageGen";
+
 import { clerkClient } from "@clerk/nextjs/server";
 
 import { connectDB } from "@/lib/mongoose";
@@ -17,21 +19,31 @@ export async function POST(req: NextRequest) {
     const storyId = `story_${Math.random().toString(36).substring(2, 11)}`;
     const branchId = `root_${Math.random().toString(36).substring(2, 11)}`;
 
+    const storyPrompt = `imagine a ${body.genre} story, ${body.title}, by ${body.author}: ${body.description}`;
+    const storyImageUrl = await imageGen({ prompt: storyPrompt, imageType: "story" });
+
+    const branchPrompt = `imagine the next branch of a ${body.genre} story, ${body.title}, by ${body.author}: ${body.content}`;
+    const branchImageUrl = await imageGen({ prompt: branchPrompt, imageType: "branch" });
+
     const story = new Story({
       _id: storyId,
       author: body.author,
       title: body.title,
       genre: body.genre,
+      image: storyImageUrl,
       description: body.description,
       rootBranch: branchId,
+      createdAt: new Date(),
     });
 
     const rootBranch = new Branch({
       _id: branchId,
       storyId: storyId,
       author: body.author,
+      image: branchImageUrl,
       content: body.content,
       branches: [],
+      createdAt: new Date(),
     });
 
     await Promise.all([story.save(), rootBranch.save()]);
