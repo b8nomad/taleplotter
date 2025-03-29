@@ -15,6 +15,7 @@ interface Story {
   title: string;
   genre: string;
   votes: string[];
+  image: string;
   numVotes: number;
   numBranches: number;
   description: string;
@@ -74,7 +75,6 @@ const Page = () => {
     fetchStories();
   }, [page, debouncedSearch, selectedCategory]);
 
-  // Reset page when search or category changes
   useEffect(() => {
     setPage(1);
     setStories([]);
@@ -111,18 +111,15 @@ const Page = () => {
     <div className="flex flex-col items-center justify-center p-8">
       {loading && <LoadingSpinner />}
 
-      {/* Header Section */}
       <div className="w-full sm:w-[80%] lg:w-[70%] mb-8">
         <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-primary/70 bg-clip-text text-transparent mb-4">Explore Stories</h1>
         <p className="text-lg text-muted-foreground">Discover amazing stories and their branches created by our community</p>
       </div>
 
-      {/* Search Section */}
       <div className="w-full sm:w-[80%] lg:w-[70%] mb-8">
         <SearchInput onChange={(value) => setSearchQuery(value)} />
       </div>
 
-      {/* Filters Section */}
       <div className="w-full sm:w-[80%] lg:w-[70%] bg-card rounded-lg shadow-md p-4 mb-8">
         <div className="flex flex-wrap gap-4">
           {categories.map((category) => (
@@ -133,16 +130,15 @@ const Page = () => {
         </div>
       </div>
 
-      {/* Stories Grid */}
       <div className="w-full sm:w-[80%] lg:w-[70%] grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         {stories.length === 0 && !loading ? (
           <div className="col-span-full text-center py-8 text-muted-foreground">No stories found</div>
         ) : (
           stories.map((story, index) => (
-            <div key={story._id} ref={index === stories.length - 1 ? lastStoryElementRef : undefined} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col">
+            <div key={index} ref={index === stories.length - 1 ? lastStoryElementRef : undefined} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col">
               <div className="flex h-32">
                 <div className="w-1/3 bg-muted">
-                  <img src={`https://picsum.photos/200?random=${story._id}`} alt={story.title} className="h-full w-full object-cover" />
+                  <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title} className="h-full w-full object-cover" />
                 </div>
                 <div className="w-2/3 p-3 flex flex-col justify-center">
                   <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
