@@ -154,7 +154,7 @@ export default function StoryPage() {
     try {
       if (type === "story") {
         await axios.put("/api/story/vote", {
-          contentId,
+          storyId: contentId,
           userId,
         });
         const res = await axios.get(`/api/story/${id}`);
@@ -223,23 +223,18 @@ export default function StoryPage() {
       setLoadingBranches(false);
     }
   }
-
-  // Add this function to handle going back to previous branch
   async function handleGoBack() {
     if (selectedBranches.length <= 1) {
-      return; // Can't go back if we're at the root
+      return;
     }
 
-    // Remove the current branch from the selected branches
     const newSelectedBranches = [...selectedBranches];
     newSelectedBranches.pop();
 
-    // Set the previous branch as active
     const previousBranch = newSelectedBranches[newSelectedBranches.length - 1];
     setActiveBranch(previousBranch);
     setSelectedBranches(newSelectedBranches);
 
-    // Load branches for the previous branch
     setLoadingBranches(true);
     try {
       const res = await axios.get(`/api/branch?id=${previousBranch._id}`);
@@ -282,11 +277,21 @@ export default function StoryPage() {
                 <Button variant="outline" size="icon" className="z-0" onClick={copyToClipboard}>
                   <Share2 className="h-4 w-4" />
                 </Button>
-                {story.votes.includes(userId) ? (
+
+                {loading ? (
+                  <Button variant="outline" size="icon" className="z-0 relative animate-pulse" disabled>
+                    <div className="h-4 w-4 bg-muted rounded-full"></div>
+                    <div className="absolute -top-2 -right-2">
+                      <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">
+                        <div className="h-3 w-3 bg-muted rounded-full"></div>
+                      </span>
+                    </div>
+                  </Button>
+                ) : story.votes.includes(userId) ? (
                   <Button
                     variant="default"
                     size="icon"
-                    className="z-0"
+                    className="z-0 relative"
                     onClick={() => {
                       if (userId) {
                         return handleVote(story._id, "story");
@@ -294,12 +299,15 @@ export default function StoryPage() {
                       return alert("Please sign in to vote!");
                     }}>
                     <Heart className="h-4 w-4" />
+                    <div className="absolute -top-2 -right-2">
+                      <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{story.votes.length}</span>
+                    </div>
                   </Button>
                 ) : (
                   <Button
                     variant="outline"
                     size="icon"
-                    className="z-0"
+                    className="z-0 relative"
                     onClick={() => {
                       if (userId) {
                         return handleVote(story._id, "story");
@@ -307,6 +315,9 @@ export default function StoryPage() {
                       return alert("Please sign in to vote!");
                     }}>
                     <Heart className="h-4 w-4" />
+                    <div className="absolute -top-2 -right-2">
+                      <span className="flex h-5 w-5 items-center justify-center bg-accent border border-primary text-primary text-xs font-bold rounded-full">{story.votes.length}</span>
+                    </div>
                   </Button>
                 )}
               </div>
