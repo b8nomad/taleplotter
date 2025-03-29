@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import LoadingSpinner from "@/components/LoadingSpinner";
 import { useUser } from "@clerk/clerk-react";
-import BranchSkeleton from "@/components/BranchSkeleton";
+import BranchCard from "@/components/BranchCard";
 
 interface Story {
   _id: string;
@@ -40,6 +40,8 @@ export default function StoryPage() {
   const { id } = useParams();
   const [story, setStory] = useState<Story | null>(null);
   const [loading, setLoading] = useState(true);
+  const [loadingBranches, setLoadingBranches] = useState(false);
+  const [votingBranchId, setVotingBranchId] = useState<string | null>(null);
   const [isTreeView, setIsTreeView] = useState(false);
   const [selectedBranches, setSelectedBranches] = useState<Branch[]>([]);
   const [activeBranch, setActiveBranch] = useState<Branch>();
@@ -122,7 +124,8 @@ export default function StoryPage() {
       setSelectedBranches(selectedBranches.slice(0, branchIndex + 1));
       return;
     }
-    setLoading(true);
+ 
+    setLoadingBranches(true);
     setActiveBranch(branch);
     setSelectedBranches([...selectedBranches, branch]);
 
@@ -132,7 +135,7 @@ export default function StoryPage() {
     } catch (error) {
       console.error("Error fetching branches:", error);
     } finally {
-      setLoading(false);
+      setLoadingBranches(false);
     }
   }
 
@@ -141,9 +144,13 @@ export default function StoryPage() {
       alert("Please sign in to vote!");
       return;
     }
-  
-    setLoading(true);
-  
+
+    if (type === "story") {
+      setLoading(true);
+    } else if (type === "branch") {
+      setVotingBranchId(contentId); 
+    }
+
     try {
       if (type === "story") {
         await axios.put("/api/story/vote", {
@@ -159,7 +166,7 @@ export default function StoryPage() {
           branchId: contentId,
           userId,
         });
-  
+
         const res = await axios.get(`/api/branch?id=${activeBranch?._id}`);
         if (res.data && res.data.data) {
           setBranches(res.data.data);
@@ -169,7 +176,11 @@ export default function StoryPage() {
       console.error("Error voting:", error);
       alert("Failed to vote. Please try again.");
     } finally {
-      setLoading(false);
+      if (type === "story") {
+        setLoading(false);
+      } else if (type === "branch") {
+        setVotingBranchId(null); 
+      }
     }
   }
 
@@ -179,7 +190,7 @@ export default function StoryPage() {
       return;
     }
 
-    setLoading(true);
+    setLoadingBranches(true);
     try {
       await axios.post("/api/branch", {
         storyId: id,
@@ -209,7 +220,7 @@ export default function StoryPage() {
       console.error("Error writing branch:", err);
       alert("Failed to create branch. Please try again.");
     } finally {
-      setLoading(false);
+      setLoadingBranches(false);
     }
   }
 
@@ -329,67 +340,13 @@ export default function StoryPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {selectedBranches &&
-                  selectedBranches.map((branch, index) => (
-                    <div key={branch._id}>
-                      {loading && index === selectedBranches.length - 1 ? (
-                        <BranchSkeleton isSelected={true} />
-                      ) : (
-                        <div className="flex flex-col sm:flex-row gap-3 bg-accent/50 p-4 rounded-lg border border-dashed">
-                          <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
-                          <div className="flex items-center justify-between flex-1">
-                            <div>
-                              <p className="font-medium mb-2">{branch.content}</p>
-                              <div className="text-sm text-muted-foreground">
-                                by {branch.author} • {convertTime(branch.createdAt)}
-                              </div>
-                            </div>
-                          </div>
-                          {branch.votes.includes(userId) ? (
-                            <Button variant="default" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
-                              <Heart className="h-4 w-4" />
-                            </Button>
-                          ) : (
-                            <Button variant="outline" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
-                              <Heart className="h-4 w-4" />
-                            </Button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
+                {selectedBranches && selectedBranches.map((branch, index) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} isSelected={true} branch={branch} userId={userId} onVote={handleVote} convertTime={convertTime} />)}
 
-                {loading ? (
-                  Array.from({ length: 2 }).map((_, i) => <BranchSkeleton key={i} />)
+                {loadingBranches ? (
+                  Array.from({ length: 2 }).map((_, i) => <BranchCard key={i} isLoading={true} />)
                 ) : (
                   <>
-                    {branches &&
-                      branches.map((branch) => (
-                        <div key={branch._id} className="ml-10 sm:ml-16 relative">
-                          <div className="absolute h-full border-2 border-dashed -left-8 top-0"></div>
-                          <div className="absolute w-8 border-2 border-dashed -left-8 top-20"></div>
-                          <div className="flex flex-col sm:flex-row gap-3 cursor-pointer bg-accent/20 p-4 rounded-lg border" onClick={() => handleBranchSelect(branch)}>
-                            <img src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
-                            <div className="flex items-center justify-between">
-                              <div>
-                                <p className="font-medium mb-2">{branch.content}</p>
-                                <div className="text-sm text-muted-foreground">
-                                  by {branch.author} • {convertTime(branch.createdAt)}
-                                </div>
-                              </div>
-                            </div>
-                            {branch.votes.includes(userId) ? (
-                              <Button variant="default" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
-                                <Heart className="h-4 w-4" />
-                              </Button>
-                            ) : (
-                              <Button variant="outline" size="icon" className="z-0" onClick={() => handleVote(branch._id, "branch")}>
-                                <Heart className="h-4 w-4" />
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      ))}
+                    {branches && branches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} branch={branch} userId={userId} onVote={handleVote} onSelect={handleBranchSelect} convertTime={convertTime} />)}
 
                     {branches && branches.length < 5 && (
                       <div className="ml-10 sm:ml-16 relative mt-4">
@@ -413,9 +370,15 @@ export default function StoryPage() {
                               <span>Max 150 words</span>
                             </div>
                             <div className="flex justify-end">
-                              <Button variant="outline" size="sm" onClick={() => handleWriteBranch(activeBranch._id)}>
-                                <PenTool className="h-4 w-4 mr-2" />
-                                Write
+                              <Button variant="outline" size="sm" onClick={() => handleWriteBranch(activeBranch._id)} disabled={loadingBranches}>
+                                {loadingBranches ? (
+                                  <>Loading...</>
+                                ) : (
+                                  <>
+                                    <PenTool className="h-4 w-4 mr-2" />
+                                    Write
+                                  </>
+                                )}
                               </Button>
                             </div>
                           </div>
