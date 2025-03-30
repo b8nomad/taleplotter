@@ -103,15 +103,21 @@ export async function GET(req: NextRequest) {
       {
         $lookup: {
           from: "branches",
-          localField: "rootBranch",
-          foreignField: "_id",
+          localField: "_id",
+          foreignField: "storyId",
           as: "branches",
         },
       },
       {
         $addFields: {
           numBranches: {
-            $size: "$branches",
+            $size: {
+              $filter: {
+                input: "$branches",
+                as: "branch",
+                cond: { $eq: ["$$branch.storyId", "$_id"] },
+              },
+            },
           },
           numVotes: {
             $size: "$votes",
