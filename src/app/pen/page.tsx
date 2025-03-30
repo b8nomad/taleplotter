@@ -44,6 +44,16 @@ const Page = () => {
       return alert(`${!title ? "Title" : !genre ? "Genre" : !description ? "Description" : "Root Branch"} is required`);
     }
 
+    if (descriptionWordCount < 60) {
+      setLoading(false);
+      return alert("Description should be at least 60 words");
+    }
+
+    if (contentWordCount > 100) {
+      setLoading(false);
+      return alert("Root Branch should be at most 100 words");
+    }
+
     axios
       .post("/api/story", {
         title,

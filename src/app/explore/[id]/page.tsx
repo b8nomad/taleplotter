@@ -191,6 +191,11 @@ export default function StoryPage() {
       return;
     }
 
+    if (wordCount < 100) {
+      alert("Please write at least 100 words.");
+      return;
+    }
+
     setLoadingBranches(true);
     try {
       await axios.post("/api/branch", {
