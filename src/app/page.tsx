@@ -379,10 +379,6 @@ export default function Home() {
             </div>
           </div>
         </div>
-
-        <div className="w-full sm:w-[80%] lg:w-[70%] mx-auto mt-16 p-6 rounded-lg shadow-lg bg-card relative overflow-hidden">
-          <Image src="/images/feature-image.jpg" alt="Feature" width={500} height={300} className="rounded-lg shadow-lg" />
-        </div>
       </div>
     </>
   );

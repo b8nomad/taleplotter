@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
 
     const author = await clerk.users.getUser(body.userId);
 
-    console.log(body)
+    console.log(body);
 
     const storyPrompt = `imagine the next branch of a ${body.genre} story, ${body.title}, by ${author.fullName}: ${body.content}`;
 
@@ -100,3 +100,4 @@ export async function GET(req: NextRequest) {
     );
   }
 }
+

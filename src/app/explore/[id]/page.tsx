@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-import { Share2, Heart, Users, Eye, Download, ChevronRight, PenTool, GitBranch } from "lucide-react";
+import { Share2, Heart, Users, Eye, Download, ChevronRight, PenTool, GitBranch, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -53,6 +53,7 @@ export default function StoryPage() {
   const { isLoaded, user } = useUser();
 
   const userId = user ? user.id : null;
+  const isAdmin = user ? user.publicMetadata.role === "admin" : false;
 
   const updateWordCount = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setWordCount(e.target.value.split(" ").length);
@@ -252,6 +253,18 @@ export default function StoryPage() {
     }
   }
 
+  const handleDelete = async (branchId: string) => {
+    const state = confirm("Are you sure you want to delete this branch?");
+    if (!state) return;
+
+    await axios
+      .delete(`/api/branch/${branchId}`)
+      .then((res) => alert(res.data.message))
+      .catch((err) => alert(err.response.data.message));
+      
+    window.location.reload();
+  };
+
   if (!isLoaded) return <LoadingSpinner />;
 
   return (
@@ -339,6 +352,7 @@ export default function StoryPage() {
               </div>
               <div className="flex items-center space-x-2 sm:space-x-3 bg-accent/50 p-2 sm:p-4 border rounded-lg">
                 <Heart className="bg-primary text-accent p-1 sm:p-2 rounded-lg h-8 sm:h-10 w-8 sm:w-10" />
+
                 <div className="flex flex-col items-start">
                   <div className="font-semibold">{story.numVotes}</div>
                   <div className="text-xs sm:text-sm text-muted-foreground">Votes</div>
@@ -390,13 +404,13 @@ export default function StoryPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {selectedBranches && selectedBranches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} isSelected={true} branch={branch} userId={userId} onVote={handleVote} convertTime={convertTime} />)}
+                {selectedBranches && selectedBranches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} isSelected={true} branch={branch} userId={userId} isAdmin={isAdmin} onDelete={handleDelete} onVote={handleVote} convertTime={convertTime} />)}
 
                 {loadingBranches ? (
                   Array.from({ length: 2 }).map((_, i) => <BranchCard key={i} isLoading={true} />)
                 ) : (
                   <>
-                    {branches && branches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} branch={branch} userId={userId} onVote={handleVote} onSelect={handleBranchSelect} convertTime={convertTime} />)}
+                    {branches && branches.map((branch) => <BranchCard key={branch._id} isLoading={branch._id === votingBranchId} branch={branch} userId={userId} isAdmin={isAdmin} onDelete={handleDelete} onVote={handleVote} onSelect={handleBranchSelect} convertTime={convertTime} />)}
 
                     {branches && branches.length < 5 && (
                       <div className="ml-10 sm:ml-16 relative mt-4">

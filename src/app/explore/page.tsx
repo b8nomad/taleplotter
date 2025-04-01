@@ -1,7 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import Link from "next/link";
-import { GitBranch, Heart } from "lucide-react";
+import { GitBranch, Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import SearchInput from "@/components/SearchInput";
 import StoryCardSkeleton from "@/components/StoryCardSkeleton";
@@ -30,7 +30,10 @@ const Page = () => {
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(true);
   const { isLoaded, user } = useUser();
+
   const userId = user ? user.id : null;
+  const isAdmin = user ? user.publicMetadata.role === "admin" : false;
+
   const observer = useRef<IntersectionObserver | null>(null);
   const lastStoryElementRef = useCallback(
     (node: HTMLDivElement) => {
@@ -100,6 +103,20 @@ const Page = () => {
     }
   };
 
+  const deleteStory = async (storyId: string) => {
+    const confirmDelete = confirm("Are you sure you want to delete this story?");
+    if (confirmDelete) {
+      try {
+        await axios.delete(`/api/story/${storyId}`);
+        setStories((prevStories) => prevStories.filter((s) => s._id !== storyId));
+      } catch (error) {
+        console.error("Error deleting story:", error);
+        alert("Failed to delete the story. Please try again.");
+      }
+    }
+    return;
+  };
+
   if (!isLoaded) return <LoadingSpinner />;
 
   return (
@@ -130,9 +147,19 @@ const Page = () => {
           <div className="col-span-full text-center py-8 text-muted-foreground">No stories found</div>
         ) : (
           stories.map((story, index) => (
-            <div key={index} ref={index === stories.length - 1 ? lastStoryElementRef : undefined} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col">
+            <div key={index} ref={index === stories.length - 1 ? lastStoryElementRef : undefined} className="bg-card rounded-lg shadow-md overflow-hidden flex flex-col relative">
+              {isAdmin && (
+                <Button
+                  className="absolute top-0 right-0 m-2"
+                  variant="secondary"
+                  onClick={() => {
+                    deleteStory(story._id);
+                  }}>
+                  <Trash2 />
+                </Button>
+              )}
               <div className="flex h-32">
-                <div className="w-1/3 bg-muted">
+                <div className="w-1/3">
                   <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title || "Story image"} width={300} height={200} className="rounded-lg border border-dashed w-full h-auto object-cover" />
                 </div>
                 <div className="w-2/3 p-3 flex flex-col justify-center">

@@ -53,3 +53,25 @@ export async function GET(req: NextRequest, { params }) {
     return NextResponse.json({ message: "Internal server error", error: error.message }, { status: 500 });
   }
 }
+
+export async function DELETE(req: NextRequest, { params }) {
+  const story = Story as Model<IStory>;
+  const branch = Branch as Model<IBranch>;
+  try {
+    const { id } = await params;
+    await connectDB();
+    const deletedStory = await story.findByIdAndDelete(id);
+    if (!deletedStory) {
+      return NextResponse.json({ message: "Story not found" }, { status: 404 });
+    }
+    const deletedBranches = await branch.deleteMany({ storyId: id });
+    if (!deletedBranches) {
+      return NextResponse.json({ message: "Branches not found" }, { status: 404 });
+    }
+
+    return NextResponse.json({ message: "Story deleted successfully" }, { status: 200 });
+  } catch (error) {
+    console.error("API Error:", error);
+    return NextResponse.json({ message: "Internal server error", error: error.message }, { status: 500 });
+  }
+}

@@ -1,8 +1,7 @@
-import { Heart } from "lucide-react";
+import { Heart, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
 
-// Define proper types instead of any
 interface Branch {
   _id: string;
   storyId: string;
@@ -17,15 +16,16 @@ interface Branch {
 interface BranchCardProps {
   isLoading?: boolean;
   isSelected?: boolean;
-  branch?: Branch; // Replace any with Branch type
+  branch?: Branch;
   userId?: string;
+  isAdmin?: boolean;
+  onDelete?: (branchId: string) => void;
   onVote?: (branchId: string, type: string) => void;
-  onSelect?: (branch: Branch) => void; // Replace any with Branch type
+  onSelect?: (branch: Branch) => void;
   convertTime?: (timestamp: string) => string;
 }
 
-export default function BranchCard({ isLoading = false, isSelected = false, branch, userId, onVote, onSelect, convertTime }: BranchCardProps) {
-  // Skeleton loading state when no branch data is available
+export default function BranchCard({ isLoading = false, isSelected = false, branch, userId, isAdmin, onDelete, onVote, onSelect, convertTime }: BranchCardProps) {
   if (!branch) {
     return (
       <div className={`${isSelected ? "" : "ml-10 sm:ml-16"} relative animate-pulse`}>
@@ -59,8 +59,6 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
         </>
       )}
       <div className={`flex flex-col sm:flex-row gap-3 p-4 rounded-lg border ${isSelected ? "border-dashed bg-accent/50" : "bg-accent/20 cursor-pointer"}`} onClick={() => !isSelected && onSelect && onSelect(branch)}>
-
-
         <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${branch.image}/public`} alt={branch.storyId} width={150} height={100} className="rounded-lg border border-dashed w-full sm:w-50 h-auto object-cover" />
         <div className={`flex items-center justify-between ${isSelected ? "flex-1" : ""}`}>
           <div>
@@ -73,42 +71,56 @@ export default function BranchCard({ isLoading = false, isSelected = false, bran
 
         {userId && onVote && (
           <div className="flex flex-col">
-            {isLoading ? (
-              <Button variant="outline" size="icon" className="z-0 relative animate-pulse" disabled>
-                <div className="h-4 w-4 bg-muted rounded-full"></div>
-                <div className="absolute -top-2 -right-2">
-                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
-                </div>
-              </Button>
-            ) : hasUserVoted ? (
-              <Button
-                variant="default"
-                size="icon"
-                className="z-0 relative"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onVote(branch._id, "branch");
-                }}>
-                <Heart className="h-4 w-4" />
-                <div className="absolute -top-2 -right-2">
-                  <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
-                </div>
-              </Button>
-            ) : (
-              <Button
-                variant="outline"
-                size="icon"
-                className="z-0 relative"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onVote(branch._id, "branch");
-                }}>
-                <Heart className="h-4 w-4" />
-                <div className="absolute -top-2 -right-2">
-                  <span className="flex h-5 w-5 items-center justify-center bg-accent border border-primary text-primary text-xs font-bold rounded-full">{voteCount}</span>
-                </div>
-              </Button>
-            )}
+            <>
+              {isAdmin && (
+                <Button
+                  variant="default"
+                  size="icon"
+                  className="z-0 relative mb-3"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onDelete(branch._id);
+                  }}>
+                  <Trash2 className="h-4 w-4" />
+                </Button>
+              )}
+              {isLoading ? (
+                <Button variant="outline" size="icon" className="z-0 relative animate-pulse" disabled>
+                  <div className="h-4 w-4 bg-muted rounded-full"></div>
+                  <div className="absolute -top-2 -right-2">
+                    <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
+                  </div>
+                </Button>
+              ) : hasUserVoted ? (
+                <Button
+                  variant="default"
+                  size="icon"
+                  className="z-0 relative"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onVote(branch._id, "branch");
+                  }}>
+                  <Heart className="h-4 w-4" />
+                  <div className="absolute -top-2 -right-2">
+                    <span className="flex h-5 w-5 items-center justify-center bg-primary text-primary-foreground text-xs font-bold rounded-full">{voteCount}</span>
+                  </div>
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  size="icon"
+                  className="z-0 relative"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onVote(branch._id, "branch");
+                  }}>
+                  <Heart className="h-4 w-4" />
+                  <div className="absolute -top-2 -right-2">
+                    <span className="flex h-5 w-5 items-center justify-center bg-accent border border-primary text-primary text-xs font-bold rounded-full">{voteCount}</span>
+                  </div>
+                </Button>
+              )}
+            </>
           </div>
         )}
       </div>
