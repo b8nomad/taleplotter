@@ -49,7 +49,7 @@ const Page = () => {
       return alert("Description should be at least 60 words");
     }
 
-    if (contentWordCount > 100) {
+    if (contentWordCount > 150) {
       setLoading(false);
       return alert("Root Branch should be at most 100 words");
     }

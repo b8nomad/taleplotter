@@ -2,7 +2,7 @@
 import React, { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
-import SearchInput from "@/components/SearchInput";
+// import SearchInput from "@/components/SearchInput";
 
 import { useClerk, useSession } from "@clerk/nextjs";
 
@@ -27,7 +27,7 @@ const Navigation = () => {
     { name: "Home", link: "/", icon: <House size={20} /> },
     { name: "Pen", link: "/pen", icon: <NotebookPen size={20} /> },
     { name: "Explore", link: "/explore", icon: <BookOpenText size={20} /> },
-    { name: "Buy Coffee", link: "/donate", icon: <HandHeart size={20} /> },
+    { name: "Buy Coffee", link: "https://buymeacoffee.com/elishasmile", icon: <HandHeart size={20} /> },
   ];
 
   useEffect(() => {
@@ -61,7 +61,7 @@ const Navigation = () => {
             </ul>
 
             <div className="hidden lg:flex items-center gap-5">
-              <SearchInput />
+              {/* <SearchInput /> */}
               <div className="flex items-center justify-center gap-3">
                 {isSignedIn ? (
                   <>
