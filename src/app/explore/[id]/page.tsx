@@ -2,7 +2,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "next/navigation";
 import axios from "axios";
-import { Share2, Heart, Users, Eye, Download, ChevronRight, PenTool, GitBranch, Trash2 } from "lucide-react";
+import { Share2, Heart, Users, Eye, Download, ChevronRight, PenTool, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import LoadingSpinner from "@/components/LoadingSpinner";
@@ -261,7 +261,7 @@ export default function StoryPage() {
       .delete(`/api/branch/${branchId}`)
       .then((res) => alert(res.data.message))
       .catch((err) => alert(err.response.data.message));
-      
+
     window.location.reload();
   };
 
