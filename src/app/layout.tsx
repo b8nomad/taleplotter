@@ -8,7 +8,6 @@ import Navigation from "@/components/Navigation";
 import Footer from "@/components/Footer";
 
 import { SpeedInsights } from "@vercel/speed-insights/next";
-import NextScript from "next/script";
 
 import { ClerkProvider } from "@clerk/nextjs";
 import Script from "next/script";
