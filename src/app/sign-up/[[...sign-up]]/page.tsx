@@ -63,8 +63,7 @@ const Page = () => {
       setLoading(false);
     }
   };
-
-  // Handle verification code submission
+ 
   const handleVerification = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
