@@ -158,9 +158,9 @@ const Page = () => {
                   <Trash2 />
                 </Button>
               )}
-              <div className="flex h-32">
+              <div className="flex">
                 <div className="w-1/3">
-                  <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title || "Story image"} width={300} height={200} className="rounded-lg border border-dashed w-full h-auto object-cover" />
+                  <Image src={`https://imagedelivery.net/lBBQXgdmiVeRtDFy3JLn-w/${story.image}/public`} alt={story.title || "Story image"} width={300} height={300} className="rounded-lg border border-dashed w-full h-auto object-cover aspect-square" />
                 </div>
                 <div className="w-2/3 p-3 flex flex-col justify-center">
                   <span className="text-xs bg-accent border border-primary/30 rounded-full px-2 py-0.5 inline-block mb-1 w-fit">{story.genre}</span>
@@ -169,7 +169,7 @@ const Page = () => {
                 </div>
               </div>
 
-              <div className="p-3 flex-1">
+              <div className="py-2 px-4 flex-1">
                 <p className="text-sm text-muted-foreground line-clamp-3">{story.description}</p>
               </div>
 

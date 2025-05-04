@@ -138,7 +138,9 @@ const Page = () => {
                 {error && <p className="text-red-700 text-center text-sm my-2">{error}</p>}
                 <div className="flex justify-between items-center">
                   <Button>SignIn</Button>
-                  <Button variant="link">Already Signed Up?</Button>
+                  <Button variant="link" asChild>
+                    <Link href="/sign-up">Register Here</Link>
+                  </Button>
                 </div>
               </form>
             </CardContent>
