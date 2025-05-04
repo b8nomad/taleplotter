@@ -57,7 +57,7 @@ const Page = () => {
 
       await signUp.prepareEmailAddressVerification({ strategy: "email_code" });
       setPendingVerification(true);
-    } catch (err: any) {
+    } catch (err) {
       setError(err.errors?.[0]?.message || err.message || "Sign up failed");
     } finally {
       setLoading(false);
@@ -80,7 +80,7 @@ const Page = () => {
       } else {
         setError("Invalid verification code.");
       }
-    } catch (err: any) {
+    } catch (err) {
       setError(err.errors?.[0]?.message || err.message || "Verification failed");
     } finally {
       setLoading(false);
