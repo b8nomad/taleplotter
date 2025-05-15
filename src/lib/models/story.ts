@@ -14,7 +14,7 @@ export interface IStory extends Document {
 }
 
 const StorySchema: Schema = new Schema({
-  _id: { type: String, unique: true, required: true },
+  _id: { type: String, required: true },
   author: { type: String, required: true },
   title: { type: String, required: true },
   genre: { type: String, required: true },

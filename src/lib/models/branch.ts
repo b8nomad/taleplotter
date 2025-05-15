@@ -12,7 +12,7 @@ export interface IBranch extends Document {
 }
 
 const BranchSchema: Schema = new Schema({
-  _id: { type: String, unique: true },
+  _id: { type: String, required: true },
   storyId: { type: String, required: true },
   author: { type: String, required: true },
   content: { type: String, required: true },
