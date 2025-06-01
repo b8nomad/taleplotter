@@ -219,7 +219,7 @@ export default function Home() {
         <div className="mt-16 w-full sm:w-[80%] lg:w-[70%] mx-auto">
           <div className="flex justify-between items-center mb-6">
             <h2 className="text-2xl font-bold">Featured Stories</h2>
-            <Link href="/stories" className="text-primary hover:underline">
+            <Link href="/explore" className="text-primary hover:underline">
               View all
             </Link>
           </div>
